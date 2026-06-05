@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Workbench.Core\Workbench.Core.csproj" />
+    <ProjectReference Include="..\Workbench.Navigation\Workbench.Navigation.csproj" />
+    <ProjectReference Include="..\KyleAI.Core\KyleAI.Core.csproj" />
+    <ProjectReference Include="..\KyleAI.OpenAI\KyleAI.OpenAI.csproj" />
+    <ProjectReference Include="..\Workbench.Controls\Workbench.Controls.csproj" />
+    <ProjectReference Include="..\Workbench.Data\Workbench.Data.csproj" />
+    <ProjectReference Include="..\Workbench.Build\Workbench.Build.csproj" />
+    <ProjectReference Include="..\Workbench.Plugins\Workbench.Plugins.csproj" />
+    <ProjectReference Include="..\Workbench.Bounce\Workbench.Bounce.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+</Project>

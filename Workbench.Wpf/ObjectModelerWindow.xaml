@@ -1,0 +1,234 @@
+<Window x:Class="Workbench.Wpf.ObjectModelerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Object Modeler"
+        Width="1180"
+        Height="760"
+        MinWidth="980"
+        MinHeight="640"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BrushPage}"
+        FontFamily="Bahnschrift">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Object Modeler"
+                           Foreground="{StaticResource BrushTextMain}"
+                           FontSize="28"
+                           FontWeight="SemiBold" />
+                <TextBlock Text="{Binding UmlStatus}"
+                           Margin="0,4,0,0"
+                           Foreground="{StaticResource BrushAccent}"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Parse"
+                        Width="88"
+                        Height="34"
+                        Margin="6,0,0,0"
+                        Style="{StaticResource FlatHeaderButtonStyle}"
+                        Click="ParseButton_Click" />
+                <Button Content="Normalize"
+                        Width="104"
+                        Height="34"
+                        Margin="6,0,0,0"
+                        Style="{StaticResource FlatHeaderButtonStyle}"
+                        Click="NormalizeButton_Click" />
+                <Button Content="Reset"
+                        Width="88"
+                        Height="34"
+                        Margin="6,0,0,0"
+                        Style="{StaticResource FlatHeaderButtonStyle}"
+                        Click="ResetButton_Click" />
+                <Button Content="Save"
+                        Width="82"
+                        Height="34"
+                        Margin="6,0,0,0"
+                        Style="{StaticResource FlatHeaderButtonStyle}"
+                        Click="SaveButton_Click" />
+                <Button Content="Load"
+                        Width="82"
+                        Height="34"
+                        Margin="6,0,0,0"
+                        Style="{StaticResource FlatHeaderButtonStyle}"
+                        Click="LoadButton_Click" />
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0"
+                    Padding="12"
+                    Background="{StaticResource BrushPanelAlt}"
+                    BorderBrush="{Binding UmlObjectBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="Graph"
+                               Foreground="{StaticResource BrushAccent}"
+                               FontWeight="SemiBold"
+                               FontSize="16" />
+
+                    <Viewbox Grid.Row="1" Stretch="Uniform">
+                        <Canvas Width="310" Height="225" Background="#081018">
+                            <ItemsControl ItemsSource="{Binding UmlGraphEdges}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <Canvas />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Canvas>
+                                            <Line X1="{Binding X1}"
+                                                  Y1="{Binding Y1}"
+                                                  X2="{Binding X2}"
+                                                  Y2="{Binding Y2}"
+                                                  Stroke="{StaticResource BrushAccent}"
+                                                  StrokeThickness="2"
+                                                  Opacity="0.85" />
+                                            <Ellipse Width="7"
+                                                     Height="7"
+                                                     Fill="{StaticResource BrushAccent}"
+                                                     Canvas.Left="{Binding X2}"
+                                                     Canvas.Top="{Binding Y2}" />
+                                            <TextBlock Text="{Binding Label}"
+                                                       Canvas.Left="{Binding LabelX}"
+                                                       Canvas.Top="{Binding LabelY}"
+                                                       Foreground="{StaticResource BrushTextMuted}"
+                                                       FontFamily="Consolas"
+                                                       FontSize="10" />
+                                        </Canvas>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <ItemsControl ItemsSource="{Binding UmlGraphNodes}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <Canvas />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemContainerStyle>
+                                    <Style TargetType="ContentPresenter">
+                                        <Setter Property="Canvas.Left" Value="{Binding X}" />
+                                        <Setter Property="Canvas.Top" Value="{Binding Y}" />
+                                    </Style>
+                                </ItemsControl.ItemContainerStyle>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Width="92"
+                                                Height="38"
+                                                CornerRadius="6"
+                                                Background="{StaticResource BrushPanelAlt}"
+                                                BorderBrush="{Binding DataContext.UmlObjectBrush, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                BorderThickness="1.5">
+                                            <TextBlock Text="{Binding Name}"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{StaticResource BrushTextMain}"
+                                                       FontFamily="Consolas"
+                                                       FontSize="11"
+                                                       FontWeight="SemiBold"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Canvas>
+                    </Viewbox>
+
+                    <UniformGrid Grid.Row="2" Columns="4" Margin="0,10,0,0">
+                        <TextBlock Text="{Binding UmlClassCount, StringFormat=Classes: {0}}" Foreground="{StaticResource BrushTextMain}" />
+                        <TextBlock Text="{Binding UmlRelationshipCount, StringFormat=Links: {0}}" Foreground="{StaticResource BrushTextMain}" />
+                        <TextBlock Text="{Binding UmlWarningCount, StringFormat=Warnings: {0}}" Foreground="{StaticResource BrushAccent}" />
+                        <TextBlock Text="{Binding UmlErrorCount, StringFormat=Errors: {0}}" Foreground="{StaticResource BrushAccentRed}" />
+                    </UniformGrid>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="2*" />
+                    <RowDefinition Height="10" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0">
+                    <TextBlock DockPanel.Dock="Top"
+                               Text="UML Draft"
+                               Margin="0,0,0,6"
+                               Foreground="{StaticResource BrushTextMuted}" />
+                    <TextBox AcceptsReturn="True"
+                             FontFamily="Consolas"
+                             FontSize="12"
+                             Style="{StaticResource WorkbenchTextBoxStyle}"
+                             Text="{Binding UmlDraftText, UpdateSourceTrigger=PropertyChanged}" />
+                </DockPanel>
+
+                <DockPanel Grid.Row="2">
+                    <TextBlock DockPanel.Dock="Top"
+                               Text="Diagnostics"
+                               Margin="0,0,0,6"
+                               Foreground="{StaticResource BrushTextMuted}" />
+                    <ListBox ItemsSource="{Binding UmlDiagnostics}"
+                             Background="Transparent"
+                             BorderBrush="{StaticResource BrushBorder}"
+                             BorderThickness="1"
+                             Foreground="{StaticResource BrushTextMain}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding DisplayText}"
+                                           Foreground="{StaticResource BrushTextMain}"
+                                           FontFamily="Consolas"
+                                           FontSize="11"
+                                           TextWrapping="Wrap" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Grid>
+        </Grid>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Export JSON"
+                    Width="110"
+                    Height="34"
+                    Margin="0,0,8,0"
+                    Style="{StaticResource FlatHeaderButtonStyle}"
+                    Click="ExportButton_Click" />
+            <Button Content="Import JSON"
+                    Width="110"
+                    Height="34"
+                    Margin="0,0,8,0"
+                    Style="{StaticResource FlatHeaderButtonStyle}"
+                    Click="ImportButton_Click" />
+            <Button Content="Close"
+                    Width="90"
+                    Height="34"
+                    Style="{StaticResource FlatHeaderButtonStyle}"
+                    Click="CloseButton_Click" />
+        </StackPanel>
+    </Grid>
+</Window>

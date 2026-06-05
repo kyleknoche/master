@@ -1,0 +1,11 @@
+{
+  "artifacts": [
+    {
+      "id": "smoke.generated.plugin",
+      "displayName": "Smoke Generated Plugin",
+      "version": "1.0.0",
+      "manifestPath": "C:\\Projects\\master\\.scratch\\build-smoke\\Artifacts\\coven\\smoke.generated.plugin\\manifest.json"
+    }
+  ],
+  "dependencies": []
+}

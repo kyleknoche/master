@@ -1,0 +1,15 @@
+C:\Projects\master\Workbench.Controls\bin\Release\net10.0-windows\Workbench.Controls.deps.json
+C:\Projects\master\Workbench.Controls\bin\Release\net10.0-windows\Workbench.Controls.dll
+C:\Projects\master\Workbench.Controls\bin\Release\net10.0-windows\Workbench.Controls.pdb
+C:\Projects\master\Workbench.Controls\obj\Release\net10.0-windows\Themes\Generic.baml
+C:\Projects\master\Workbench.Controls\obj\Release\net10.0-windows\Themes\WorkbenchTheme.baml
+C:\Projects\master\Workbench.Controls\obj\Release\net10.0-windows\Workbench.Controls_MarkupCompile.cache
+C:\Projects\master\Workbench.Controls\obj\Release\net10.0-windows\Workbench.Controls.g.resources
+C:\Projects\master\Workbench.Controls\obj\Release\net10.0-windows\Workbench.Controls.GeneratedMSBuildEditorConfig.editorconfig
+C:\Projects\master\Workbench.Controls\obj\Release\net10.0-windows\Workbench.Controls.AssemblyInfoInputs.cache
+C:\Projects\master\Workbench.Controls\obj\Release\net10.0-windows\Workbench.Controls.AssemblyInfo.cs
+C:\Projects\master\Workbench.Controls\obj\Release\net10.0-windows\Workbench.Controls.csproj.CoreCompileInputs.cache
+C:\Projects\master\Workbench.Controls\obj\Release\net10.0-windows\Workbench.Controls.dll
+C:\Projects\master\Workbench.Controls\obj\Release\net10.0-windows\refint\Workbench.Controls.dll
+C:\Projects\master\Workbench.Controls\obj\Release\net10.0-windows\Workbench.Controls.pdb
+C:\Projects\master\Workbench.Controls\obj\Release\net10.0-windows\ref\Workbench.Controls.dll

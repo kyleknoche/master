@@ -1,0 +1,39 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "KyleAI.OpenAI/1.0.0": {
+        "dependencies": {
+          "KyleAI.Core": "1.0.0"
+        },
+        "runtime": {
+          "KyleAI.OpenAI.dll": {}
+        }
+      },
+      "KyleAI.Core/1.0.0": {
+        "runtime": {
+          "KyleAI.Core.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "KyleAI.OpenAI/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "KyleAI.Core/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}
