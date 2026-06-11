@@ -1,18 +1,11 @@
 # Architecture Overview
 
-## Host Composition
+## Current Composition
 
-Mouthbreather Studio++ is split into focused projects so the WPF shell can compose features without owning every implementation detail.
+Mouthbreather Studio++ is currently a library-only foundation. The previous WPF shell, WPF controls, and static navigation shell were retired so the new UI can start cleanly.
 
-- **Workbench.Wpf**
-  - Owns the application shell, visual layout, window-level events, and explicit object composition.
-  - May reference feature projects to compose real screens and runtime services.
-- **Workbench.Navigation**
-  - Owns typed navigation declarations and route metadata used by the shell.
 - **Workbench.Core**
   - Owns shared contracts, COVEN Gen 1/2 models, artifact graph models, and host-neutral domain types.
-- **Workbench.Controls**
-  - Owns reusable WPF controls only: `UserControl`, `CustomControl`, dependency properties, and visual helper types.
 - **Workbench.Data**
   - Owns the custom file-backed data access layer.
   - Uses plain C# and explicit file formats. No ORM.
@@ -28,13 +21,12 @@ Mouthbreather Studio++ is split into focused projects so the WPF shell can compo
 
 ## Dependency Direction
 
-- `Workbench.Wpf` is the composition root and may reference the other workbench feature projects.
-- `Workbench.Navigation`, `Workbench.Data`, `Workbench.Build`, and `Workbench.Plugins` may reference `Workbench.Core`.
-- `Workbench.Controls` stays visual and reusable. It should not own domain workflows or persistence.
+- A future UI app will be the composition root and may reference the other workbench feature projects.
+- `Workbench.Data`, `Workbench.Build`, and `Workbench.Plugins` may reference `Workbench.Core`.
 - `Workbench.Core` stays host-neutral and should not reference WPF, data, build, plugin, or provider projects.
 
 ## Current Slice
 
-- Added the project boundaries for controls, data, build, and plugins.
-- Kept implementation placeholders minimal so the next prompt slices can fill each boundary deliberately.
-- No UI redesign is part of this slice.
+- Retired the old UI projects and old shell navigation metadata.
+- Kept the functionality libraries for object modeling, artifacts, persistence, build orchestration, plugins, AI contracts, provider integration, and bounce/audio workflows.
+- New UI work should start in a fresh app project and consume these libraries through explicit composition.

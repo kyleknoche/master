@@ -1,1 +1,0 @@
-Generate a tiny command-line smoke plugin.

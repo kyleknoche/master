@@ -1,0 +1,10 @@
+<Solution>
+  <Project Path="KyleAI.Core/KyleAI.Core.csproj" />
+  <Project Path="KyleAI.OpenAI/KyleAI.OpenAI.csproj" />
+  <Project Path="MouthbreatherStudio.Wpf/MouthbreatherStudio.Wpf.csproj" />
+  <Project Path="Workbench.Bounce/Workbench.Bounce.csproj" />
+  <Project Path="Workbench.Build/Workbench.Build.csproj" />
+  <Project Path="Workbench.Core/Workbench.Core.csproj" />
+  <Project Path="Workbench.Data/Workbench.Data.csproj" />
+  <Project Path="Workbench.Plugins/Workbench.Plugins.csproj" />
+</Solution>

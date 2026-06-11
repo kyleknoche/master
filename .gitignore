@@ -1,0 +1,27 @@
+# Build output
+bin/
+obj/
+artifacts/
+.scratch/
+
+# Visual Studio / Rider / local IDE state
+.vs/
+.idea/
+*.user
+*.suo
+*.rsuser
+*.userosscache
+
+# Test and coverage output
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+
+# Separate local workspace, not part of Studio++.
+HOmoney/

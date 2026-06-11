@@ -1,0 +1,43 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Color x:Key="OmlColorShellBackground">#111417</Color>
+    <Color x:Key="OmlColorShellHeader">#171B1F</Color>
+    <Color x:Key="OmlColorFrameBase">#20262B</Color>
+    <Color x:Key="OmlColorOuterRail">#343B42</Color>
+    <Color x:Key="OmlColorInnerHairline">#909AA3</Color>
+    <Color x:Key="OmlColorCanvasPlate">#E6E8E7</Color>
+    <Color x:Key="OmlColorCanvasPlateAlt">#D9DEDE</Color>
+    <Color x:Key="OmlColorRailMark">#66717B</Color>
+    <Color x:Key="OmlColorRailMarkDim">#3C444C</Color>
+    <Color x:Key="OmlColorHeaderText">#D7DEE3</Color>
+    <Color x:Key="OmlColorMutedText">#8B969E</Color>
+    <Color x:Key="OmlColorCyan">#37D7E8</Color>
+    <Color x:Key="OmlColorAmber">#D69A2D</Color>
+    <Color x:Key="OmlColorRed">#C64D55</Color>
+    <Color x:Key="OmlColorShadow">#70000000</Color>
+
+    <SolidColorBrush x:Key="OmlShellBackgroundBrush" Color="{StaticResource OmlColorShellBackground}" />
+    <SolidColorBrush x:Key="OmlShellHeaderBrush" Color="{StaticResource OmlColorShellHeader}" />
+    <SolidColorBrush x:Key="OmlFrameBaseBrush" Color="{StaticResource OmlColorFrameBase}" />
+    <SolidColorBrush x:Key="OmlOuterRailBrush" Color="{StaticResource OmlColorOuterRail}" />
+    <SolidColorBrush x:Key="OmlInnerHairlineBrush" Color="{StaticResource OmlColorInnerHairline}" />
+    <SolidColorBrush x:Key="OmlCanvasPlateBrush" Color="{StaticResource OmlColorCanvasPlate}" />
+    <SolidColorBrush x:Key="OmlCanvasPlateAltBrush" Color="{StaticResource OmlColorCanvasPlateAlt}" />
+    <SolidColorBrush x:Key="OmlRailMarkBrush" Color="{StaticResource OmlColorRailMark}" />
+    <SolidColorBrush x:Key="OmlRailMarkDimBrush" Color="{StaticResource OmlColorRailMarkDim}" />
+    <SolidColorBrush x:Key="OmlHeaderTextBrush" Color="{StaticResource OmlColorHeaderText}" />
+    <SolidColorBrush x:Key="OmlMutedTextBrush" Color="{StaticResource OmlColorMutedText}" />
+    <SolidColorBrush x:Key="OmlCyanBrush" Color="{StaticResource OmlColorCyan}" />
+    <SolidColorBrush x:Key="OmlAmberBrush" Color="{StaticResource OmlColorAmber}" />
+    <SolidColorBrush x:Key="OmlRedBrush" Color="{StaticResource OmlColorRed}" />
+    <SolidColorBrush x:Key="OmlCyanTextBrush" Color="{StaticResource OmlColorCyan}" />
+    <SolidColorBrush x:Key="OmlShellSeparatorBrush" Color="#2A3036" />
+    <SolidColorBrush x:Key="OmlShadowBrush" Color="{StaticResource OmlColorShadow}" />
+
+    <Thickness x:Key="OmlOuterRailThickness">2</Thickness>
+    <Thickness x:Key="OmlInnerHairlineThickness">1</Thickness>
+    <CornerRadius x:Key="OmlFrameCornerRadius">4</CornerRadius>
+    <CornerRadius x:Key="OmlPlateCornerRadius">2</CornerRadius>
+
+</ResourceDictionary>
