@@ -3,9 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:oml="clr-namespace:MouthbreatherStudio.Wpf.Workspaces.ObjectModelLab"
         mc:Ignorable="d"
-        Title="Mouthbreather Studio++ - Object Model Lab"
+        Title="Mouthbreather Studio++ - Music Matchmaking"
         Width="1280"
         Height="820"
         MinWidth="960"
@@ -17,8 +16,13 @@
             <RowDefinition Height="*" />
             <RowDefinition Height="28" />
         </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="156" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
 
         <Border Grid.Row="0"
+                Grid.ColumnSpan="2"
                 Background="{StaticResource OmlShellHeaderBrush}"
                 BorderBrush="{StaticResource OmlShellSeparatorBrush}"
                 BorderThickness="0,0,0,1">
@@ -35,7 +39,8 @@
                                Foreground="{StaticResource OmlHeaderTextBrush}"
                                FontSize="13"
                                FontWeight="SemiBold" />
-                    <TextBlock Text="  /  OBJECT MODEL LAB"
+                    <TextBlock x:Name="WorkspaceTitleText"
+                               Text="  /  MUSIC MATCHMAKING"
                                Foreground="{StaticResource OmlMutedTextBrush}"
                                FontSize="12"
                                Margin="8,1,0,0" />
@@ -50,10 +55,12 @@
                 <StackPanel Grid.Column="2"
                             Orientation="Horizontal"
                             VerticalAlignment="Center">
-                    <TextBlock Text="SURFACE"
+                    <TextBlock x:Name="WorkspaceModeText"
+                               Text="MATCH"
                                Foreground="{StaticResource OmlCyanTextBrush}"
                                FontSize="11" />
-                    <TextBlock Text="  OML_GRID_A"
+                    <TextBlock x:Name="WorkspaceContextText"
+                               Text="  NIGHT DRIVE / VERSE 2"
                                Foreground="{StaticResource OmlMutedTextBrush}"
                                FontSize="11" />
                 </StackPanel>
@@ -71,23 +78,84 @@
             </Grid>
         </Border>
 
-        <Grid Grid.Row="1" Margin="18">
-            <oml:OmlGridFrameControl />
+        <Border Grid.Row="1"
+                Grid.Column="0"
+                Background="{StaticResource OmlShellHeaderBrush}"
+                BorderBrush="{StaticResource OmlShellSeparatorBrush}"
+                BorderThickness="0,0,1,0">
+            <StackPanel Margin="12,16">
+                <TextBlock Text="WORKSPACES"
+                           Foreground="{StaticResource OmlMutedTextBrush}"
+                           FontFamily="Consolas"
+                           FontSize="10"
+                           Margin="4,0,0,12" />
+                <Button x:Name="MatchmakingNavButton"
+                        Content="MATCHMAKER"
+                        Click="MatchmakingNavButton_Click"
+                        HorizontalContentAlignment="Left"
+                        Padding="10,8"
+                        Margin="0,0,0,8"
+                        ToolTip="Browse one compatible audio candidate at a time." />
+                <Button x:Name="OmlNavButton"
+                        Content="OML LOCKED"
+                        Click="OmlNavButton_Click"
+                        HorizontalContentAlignment="Left"
+                        Padding="10,8"
+                        Margin="0,0,0,8"
+                        IsEnabled="False"
+                        ToolTip="Accept a match before opening the relationship in OML." />
+                <Button Content="LIBRARY"
+                        HorizontalContentAlignment="Left"
+                        Padding="10,8"
+                        Margin="0,12,0,8"
+                        IsEnabled="False"
+                        ToolTip="Library navigation is outside this first matchmaking slice." />
+                <Button Content="REQUESTS"
+                        HorizontalContentAlignment="Left"
+                        Padding="10,8"
+                        IsEnabled="False"
+                        ToolTip="Request management is outside this first matchmaking slice." />
+
+                <Border Margin="0,22,0,0"
+                        BorderBrush="{StaticResource OmlRailMarkDimBrush}"
+                        BorderThickness="1"
+                        CornerRadius="3"
+                        Padding="10">
+                    <StackPanel>
+                        <TextBlock Text="STATE"
+                                   Foreground="{StaticResource OmlCyanBrush}"
+                                   FontFamily="Consolas"
+                                   FontSize="10"
+                                   FontWeight="SemiBold" />
+                        <TextBlock x:Name="NavigationStateText"
+                                   Text="Awaiting accepted match."
+                                   Foreground="{StaticResource OmlMutedTextBrush}"
+                                   FontSize="11"
+                                   TextWrapping="Wrap"
+                                   Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1" Grid.Column="1" Margin="18">
+            <ContentControl x:Name="WorkspaceHost" />
         </Grid>
 
         <Border Grid.Row="2"
+                Grid.ColumnSpan="2"
                 Background="{StaticResource OmlShellHeaderBrush}"
                 BorderBrush="{StaticResource OmlShellSeparatorBrush}"
                 BorderThickness="0,1,0,0">
             <DockPanel Margin="16,0">
                 <TextBlock DockPanel.Dock="Left"
                            VerticalAlignment="Center"
-                           Text="OML border mockup slice: frame, rail, ticks, lamps, dock hints"
+                           Text="Music matchmaking: one request, one candidate, explicit accepted relationship"
                            Foreground="{StaticResource OmlMutedTextBrush}"
                            FontSize="11" />
                 <TextBlock DockPanel.Dock="Right"
                            VerticalAlignment="Center"
-                           Text="WPF: Border / Grid / Canvas / Line / Path primitives"
+                           Text="OML unlocks after match acceptance"
                            Foreground="{StaticResource OmlMutedTextBrush}"
                            FontSize="11" />
             </DockPanel>

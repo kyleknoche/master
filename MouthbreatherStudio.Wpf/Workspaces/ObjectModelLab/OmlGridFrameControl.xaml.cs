@@ -24,6 +24,32 @@ public partial class OmlGridFrameControl : UserControl
 		Loaded += (_, _) => RenderSurface();
 	}
 
+	public void LoadMusicRelationship(string sourceObject, string matchedObject, string relationshipType, double confidence)
+	{
+		ClearSurface();
+		var source = new OmlNode(
+			new OmlNodeId("music-source"),
+			sourceObject,
+			OmlNodeKind.Object,
+			new OmlNodeGeometry(OmlTransform.At(260, 240, 18), new OmlSize3(320, 126, 32)),
+			OmlNodeStatus.Healthy);
+		var target = new OmlNode(
+			new OmlNodeId("music-match"),
+			matchedObject,
+			OmlNodeKind.PluginDevice,
+			new OmlNodeGeometry(OmlTransform.At(840, 240, 22), new OmlSize3(320, 132, 38)),
+			OmlNodeStatus.Healthy);
+
+		_surface.AddNode(source);
+		_surface.AddNode(target);
+		_surface.AddPort(source.Id, new OmlPort(new OmlPortId("music-source:bridge"), relationshipType, OmlPortDirection.Output, new OmlPortCompatibility("music-relationship"), new OmlPortAnchor(OmlNodeFace.Right, new OmlVector2(1, 0.5))));
+		_surface.AddPort(target.Id, new OmlPort(new OmlPortId("music-match:target"), "MATCH", OmlPortDirection.Input, new OmlPortCompatibility("music-relationship"), new OmlPortAnchor(OmlNodeFace.Left, new OmlVector2(0, 0.5))));
+		_surface.AddRoute(source.Id, new OmlPortId("music-source:bridge"), target.Id, new OmlPortId("music-match:target"), OmlRouteKind.ObjectReference);
+		_surface.Select("music-source");
+		CommandHintText.Text = $"relationship {relationshipType} loaded / confidence {confidence:P0}";
+		RenderSurface();
+	}
+
 	private void SurfaceCanvas_SizeChanged(object sender, SizeChangedEventArgs e) => RenderSurface();
 
 	private void SurfaceCanvas_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
