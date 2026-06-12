@@ -104,6 +104,13 @@
                         Margin="0,0,0,8"
                         IsEnabled="False"
                         ToolTip="Accept a match before opening the relationship in OML." />
+                <Button x:Name="CatalogNavButton"
+                        Content="CATALOG"
+                        Click="CatalogNavButton_Click"
+                        HorizontalContentAlignment="Left"
+                        Padding="10,8"
+                        Margin="0,0,0,8"
+                        ToolTip="Open the structured Studio++ project catalog." />
                 <Button Content="LIBRARY"
                         HorizontalContentAlignment="Left"
                         Padding="10,8"

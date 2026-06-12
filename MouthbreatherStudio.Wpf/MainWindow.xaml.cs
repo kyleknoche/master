@@ -1,4 +1,5 @@
 using System.Windows;
+using MouthbreatherStudio.Wpf.Workspaces.Catalog;
 using MouthbreatherStudio.Wpf.Workspaces.MusicMatchmaking;
 using MouthbreatherStudio.Wpf.Workspaces.ObjectModelLab;
 
@@ -7,6 +8,7 @@ namespace MouthbreatherStudio.Wpf;
 public partial class MainWindow : Window
 {
     private MusicMatchmakingControl? _matchmakingControl;
+    private CatalogWorkspaceControl? _catalogControl;
     private AcceptedMusicMatch? _acceptedMatch;
 
     public MainWindow()
@@ -24,6 +26,10 @@ public partial class MainWindow : Window
         WorkspaceContextText.Text = "  NIGHT DRIVE / VERSE 2";
         MatchmakingNavButton.BorderBrush = (System.Windows.Media.Brush)FindResource("OmlCyanBrush");
         OmlNavButton.BorderBrush = (System.Windows.Media.Brush)FindResource("OmlRailMarkDimBrush");
+        CatalogNavButton.BorderBrush = (System.Windows.Media.Brush)FindResource("OmlRailMarkDimBrush");
+        NavigationStateText.Text = _acceptedMatch is null
+            ? "Awaiting accepted match. Catalog available."
+            : $"{_acceptedMatch.RelationshipType} accepted. OML unlocked.";
     }
 
     private void ShowOmlRelationship(AcceptedMusicMatch match)
@@ -35,7 +41,21 @@ public partial class MainWindow : Window
         WorkspaceContextText.Text = $"  {match.RelationshipType.ToUpperInvariant()}";
         MatchmakingNavButton.BorderBrush = (System.Windows.Media.Brush)FindResource("OmlRailMarkDimBrush");
         OmlNavButton.BorderBrush = (System.Windows.Media.Brush)FindResource("OmlCyanBrush");
+        CatalogNavButton.BorderBrush = (System.Windows.Media.Brush)FindResource("OmlRailMarkDimBrush");
         oml.Loaded += (_, _) => oml.LoadMusicRelationship(match.SourceObject, match.MatchedObject, match.RelationshipType, match.CompatibilityScore);
+    }
+
+    private void ShowCatalog()
+    {
+        _catalogControl ??= new CatalogWorkspaceControl();
+        WorkspaceHost.Content = _catalogControl;
+        WorkspaceTitleText.Text = "  /  NIGHT DRIVE / CATALOG";
+        WorkspaceModeText.Text = "CATALOG";
+        WorkspaceContextText.Text = "  STRUCTURED PROJECT INVENTORY";
+        MatchmakingNavButton.BorderBrush = (System.Windows.Media.Brush)FindResource("OmlRailMarkDimBrush");
+        OmlNavButton.BorderBrush = (System.Windows.Media.Brush)FindResource("OmlRailMarkDimBrush");
+        CatalogNavButton.BorderBrush = (System.Windows.Media.Brush)FindResource("OmlCyanBrush");
+        NavigationStateText.Text = "Project: Night Drive. Catalog loaded. OML available. 12 objects validated.";
     }
 
     private MusicMatchmakingControl CreateMatchmakingControl()
@@ -70,5 +90,10 @@ public partial class MainWindow : Window
         {
             ShowOmlRelationship(_acceptedMatch);
         }
+    }
+
+    private void CatalogNavButton_Click(object sender, RoutedEventArgs e)
+    {
+        ShowCatalog();
     }
 }
