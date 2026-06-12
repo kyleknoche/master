@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Studio++ DLL Object Model Prototype</title>
+  <style>
+    :root {
+      --bg: #111417;
+      --panel: #171b1f;
+      --plate: #20262b;
+      --rail: #343b42;
+      --line: #3c444c;
+      --muted: #8b969e;
+      --text: #d7dee3;
+      --cyan: #37d7e8;
+      --amber: #d69a2d;
+      --red: #c64d55;
+      --field: #e6e8e7;
+      font-family: Segoe UI, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .shell {
+      display: grid;
+      grid-template-rows: 44px 1fr;
+      min-height: 100vh;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 0 18px;
+      background: var(--panel);
+      border-bottom: 1px solid #2a3036;
+      font-size: 13px;
+      letter-spacing: 0;
+    }
+
+    header strong { color: var(--text); }
+    header span { color: var(--muted); }
+    header .mode { color: var(--cyan); font-family: Consolas, monospace; font-size: 11px; }
+
+    main {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      min-height: 0;
+    }
+
+    nav {
+      background: var(--panel);
+      border-right: 1px solid #2a3036;
+      padding: 16px 12px;
+    }
+
+    .nav-title {
+      color: var(--muted);
+      font: 10px Consolas, monospace;
+      margin: 0 0 12px 4px;
+    }
+
+    .nav-item {
+      border: 1px solid var(--line);
+      padding: 10px;
+      margin-bottom: 8px;
+      color: var(--text);
+      background: var(--plate);
+      font: 11px Consolas, monospace;
+    }
+
+    .nav-item.active { border-color: var(--cyan); color: var(--cyan); }
+    .nav-item.locked { color: var(--muted); opacity: .65; }
+
+    .workspace {
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+      grid-template-columns: 280px minmax(420px, 1fr) 330px;
+      min-height: 0;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid #2a3036;
+      border-radius: 4px;
+      padding: 16px;
+      min-height: 0;
+    }
+
+    .title {
+      color: var(--cyan);
+      font: 700 11px Consolas, monospace;
+      margin: 0 0 8px;
+      text-transform: uppercase;
+    }
+
+    .hint {
+      color: var(--muted);
+      font: 11px Consolas, monospace;
+      margin: 0 0 14px;
+    }
+
+    .sprite {
+      height: 126px;
+      background: #151a1e;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .module {
+      position: absolute;
+      width: 105px;
+      height: 58px;
+      left: 76px;
+      top: 30px;
+      background: linear-gradient(#20262b, #0f1316);
+      border: 1px solid var(--cyan);
+      border-radius: 4px;
+      box-shadow: 0 10px 22px #0008;
+    }
+
+    .module.amber { border-color: var(--amber); }
+    .module.red { border-color: var(--red); }
+
+    .module::before {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: 14px;
+      width: 56px;
+      height: 4px;
+      background: var(--line);
+      box-shadow: 0 11px 0 var(--line), 0 22px 0 var(--cyan);
+    }
+
+    .module.amber::before { box-shadow: 0 11px 0 var(--line), 0 22px 0 var(--amber); }
+
+    .port {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      right: 13px;
+      top: 23px;
+      background: var(--cyan);
+      border: 1px solid var(--field);
+    }
+
+    .module.amber .port { background: var(--amber); }
+
+    .wave {
+      position: absolute;
+      left: 38px;
+      right: 38px;
+      bottom: 22px;
+      height: 28px;
+      border-bottom: 2px solid var(--cyan);
+      border-radius: 50%;
+      opacity: .85;
+    }
+
+    .fact {
+      display: grid;
+      grid-template-columns: 88px 1fr;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px solid #252b31;
+      font-size: 13px;
+    }
+
+    .fact .k {
+      color: var(--muted);
+      font-family: Consolas, monospace;
+      font-size: 11px;
+    }
+
+    .field {
+      background: var(--field);
+      color: #1e2429;
+      border: 2px solid #909aa3;
+      border-radius: 4px;
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 640px;
+      background-image:
+        linear-gradient(#cfd5d5 1px, transparent 1px),
+        linear-gradient(90deg, #cfd5d5 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    .match-card {
+      background: #151a1e;
+      color: var(--text);
+      border: 1px solid var(--rail);
+      border-radius: 4px;
+      padding: 18px;
+      box-shadow: 0 14px 28px #0006;
+    }
+
+    .match-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 18px;
+    }
+
+    .score {
+      color: var(--cyan);
+      border: 1px solid var(--cyan);
+      border-radius: 3px;
+      padding: 8px 12px;
+      font: 700 20px Consolas, monospace;
+    }
+
+    .waveform {
+      height: 138px;
+      margin: 18px 0;
+      background: #101417;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 12px;
+    }
+
+    .bar {
+      width: 4px;
+      background: var(--line);
+      border-radius: 2px;
+    }
+
+    .bar.hot { background: var(--cyan); }
+
+    .dll-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .dll {
+      background: var(--plate);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 10px;
+      min-height: 94px;
+      position: relative;
+    }
+
+    .dll strong {
+      display: block;
+      color: var(--text);
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .dll span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .dll::after {
+      content: "";
+      position: absolute;
+      right: 10px;
+      top: 12px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+    }
+
+    .dll.common::after { background: var(--amber); }
+
+    .actions button {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: var(--plate);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      font: 12px Consolas, monospace;
+      text-align: left;
+    }
+
+    .actions button.primary { border-color: var(--cyan); color: var(--cyan); }
+
+    .relationship {
+      margin-top: 18px;
+      padding: 12px;
+      background: #101417;
+      border: 1px solid var(--cyan);
+      border-radius: 4px;
+    }
+
+    code {
+      white-space: pre-wrap;
+      display: block;
+      color: #cfe9ed;
+      font: 12px Consolas, monospace;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <strong>MOUTHBREATHER STUDIO++</strong>
+      <span>/ SIGNAL MATCHMAKER</span>
+      <span class="mode">DLL OBJECT MODEL DISCUSSION</span>
+    </header>
+    <main>
+      <nav>
+        <p class="nav-title">WORKSPACES</p>
+        <div class="nav-item active">MATCHMAKER</div>
+        <div class="nav-item">DLL OBJECTS</div>
+        <div class="nav-item locked">OML LOCKED</div>
+        <div class="nav-item locked">LIBRARY</div>
+      </nav>
+
+      <section class="workspace">
+        <aside class="panel">
+          <p class="title">Request Object</p>
+          <p class="hint">Audio object declaring a need.</p>
+          <div class="sprite">
+            <div class="module"><div class="port"></div></div>
+            <div class="wave"></div>
+          </div>
+          <div class="fact"><div class="k">Project</div><div>Night Drive</div></div>
+          <div class="fact"><div class="k">Object</div><div>Verse 2</div></div>
+          <div class="fact"><div class="k">Need</div><div>Bridge or Transition</div></div>
+          <div class="fact"><div class="k">BPM</div><div>92-100</div></div>
+          <div class="fact"><div class="k">Key</div><div>E minor compatible</div></div>
+          <div class="fact"><div class="k">Rights</div><div>Commercial use allowed</div></div>
+        </aside>
+
+        <section class="field">
+          <div class="match-card">
+            <div class="match-head">
+              <div>
+                <p class="title">Candidate Signal</p>
+                <h1>Analog Rain Guitar</h1>
+                <p class="hint">Guitar stem / Detroit session archive</p>
+              </div>
+              <div class="score">93%</div>
+            </div>
+            <div class="waveform">
+              <div class="bar hot" style="height: 42px"></div>
+              <div class="bar" style="height: 70px"></div>
+              <div class="bar" style="height: 28px"></div>
+              <div class="bar hot" style="height: 92px"></div>
+              <div class="bar" style="height: 54px"></div>
+              <div class="bar" style="height: 114px"></div>
+              <div class="bar hot" style="height: 66px"></div>
+              <div class="bar" style="height: 38px"></div>
+              <div class="bar" style="height: 96px"></div>
+              <div class="bar hot" style="height: 78px"></div>
+              <div class="bar" style="height: 48px"></div>
+              <div class="bar" style="height: 104px"></div>
+              <div class="bar hot" style="height: 64px"></div>
+              <div class="bar" style="height: 34px"></div>
+              <div class="bar" style="height: 86px"></div>
+              <div class="bar hot" style="height: 56px"></div>
+            </div>
+            <div class="fact"><div class="k">Reason</div><div>Compatible key, close tempo, appropriate bridge length, and complementary frequency profile.</div></div>
+            <div class="fact"><div class="k">Tags</div><div>warm, bridge, analog, no vocal, textured</div></div>
+          </div>
+
+          <div>
+            <p class="title" style="color:#1e2429;margin-top:18px">DLL Objects in the Match</p>
+            <div class="dll-grid">
+              <div class="dll common"><strong>EQ</strong><span>Processor DLL. Shapes tone and carves space for the accepted candidate.</span></div>
+              <div class="dll common"><strong>Reverb</strong><span>Processor DLL. Adds shared room tone or spatial glue.</span></div>
+              <div class="dll"><strong>Bridge Finder</strong><span>Matcher DLL. Finds candidates that can connect song sections.</span></div>
+              <div class="dll"><strong>Transformation Planner</strong><span>Planner DLL. Suggests transpose, stretch, gain, and trim.</span></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel actions">
+          <p class="title">Match Actions</p>
+          <p class="hint">OML unlocks only after accepted relationship.</p>
+          <div class="sprite">
+            <div class="module" style="left:35px;top:34px;width:72px"><div class="port"></div></div>
+            <div class="module amber" style="left:160px;top:34px;width:72px"><div class="port"></div></div>
+            <div class="wave" style="left:105px;right:85px;border-color:var(--amber)"></div>
+          </div>
+          <button>REJECT</button>
+          <button>PREVIEW TOGETHER</button>
+          <button class="primary">MATCH</button>
+          <div class="relationship">
+            <p class="title">After Match</p>
+            <code>relationship ProvidesBridgeFor {
+  source: "Night Drive / Verse 2"
+  target: "Analog Rain Guitar"
+  confidence: 0.93
+
+  transform {
+    transposeSemitones: 2
+    timeStretchRatio: 1.0417
+    gainDb: -1.2
+  }
+}</code>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

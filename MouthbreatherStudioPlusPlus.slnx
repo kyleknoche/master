@@ -2,6 +2,7 @@
   <Project Path="KyleAI.Core/KyleAI.Core.csproj" />
   <Project Path="KyleAI.OpenAI/KyleAI.OpenAI.csproj" />
   <Project Path="MouthbreatherStudio.Wpf/MouthbreatherStudio.Wpf.csproj" />
+  <Project Path="Workbench.BasicModules/Workbench.BasicModules.csproj" />
   <Project Path="Workbench.Bounce/Workbench.Bounce.csproj" />
   <Project Path="Workbench.Build/Workbench.Build.csproj" />
   <Project Path="Workbench.Core/Workbench.Core.csproj" />
