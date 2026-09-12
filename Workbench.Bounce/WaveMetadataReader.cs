@@ -2,8 +2,13 @@ using System.Text;
 
 namespace Workbench.Bounce;
 
+/// <summary>Reads RIFF/WAVE format and data-chunk metadata.</summary>
 public sealed class WaveMetadataReader
 {
+	/// <summary>Reads WAV metadata from a file.</summary>
+	/// <param name="filePath">WAV file path.</param>
+	/// <returns>Format and data layout metadata.</returns>
+	/// <exception cref="InvalidDataException">Thrown when the file is not a valid WAV or lacks required chunks.</exception>
 	public WaveMetadata Read(string filePath)
 	{
 		using var stream = File.OpenRead(filePath);

@@ -8,8 +8,11 @@ namespace Workbench.Core.Uml;
 /// </summary>
 public enum UmlDiagnosticSeverity
 {
+	/// <summary>Informational message.</summary>
 	Info,
+	/// <summary>Non-fatal warning.</summary>
 	Warning,
+	/// <summary>Error that makes the parsed draft invalid.</summary>
 	Error,
 }
 
@@ -18,6 +21,10 @@ public enum UmlDiagnosticSeverity
 /// </summary>
 public sealed class UmlDiagnostic
 {
+	/// <summary>Initializes a parser diagnostic.</summary>
+	/// <param name="lineNumber">One-based line number, or zero for graph-wide diagnostics.</param>
+	/// <param name="severity">Diagnostic severity.</param>
+	/// <param name="reason">Human-readable reason.</param>
 	public UmlDiagnostic(int lineNumber, UmlDiagnosticSeverity severity, string reason)
 	{
 		LineNumber = lineNumber;
@@ -25,12 +32,16 @@ public sealed class UmlDiagnostic
 		Reason = reason;
 	}
 
+	/// <summary>Gets the source line number.</summary>
 	public int LineNumber { get; }
 
+	/// <summary>Gets the severity.</summary>
 	public UmlDiagnosticSeverity Severity { get; }
 
+	/// <summary>Gets the reason text.</summary>
 	public string Reason { get; }
 
+	/// <summary>Gets a formatted display string.</summary>
 	public string DisplayText => LineNumber > 0
 		? $"Line {LineNumber}: {Severity} - {Reason}"
 		: $"{Severity} - {Reason}";
@@ -41,6 +52,10 @@ public sealed class UmlDiagnostic
 /// </summary>
 public sealed class UmlClassNode
 {
+	/// <summary>Initializes a class node.</summary>
+	/// <param name="name">Class name.</param>
+	/// <param name="lineNumber">Source or inferred line number.</param>
+	/// <param name="isDeclared">Whether the class was explicitly declared.</param>
 	public UmlClassNode(string name, int lineNumber, bool isDeclared)
 	{
 		Name = name;
@@ -48,10 +63,13 @@ public sealed class UmlClassNode
 		IsDeclared = isDeclared;
 	}
 
+	/// <summary>Gets the class name.</summary>
 	public string Name { get; }
 
+	/// <summary>Gets the source line.</summary>
 	public int LineNumber { get; }
 
+	/// <summary>Gets whether the node came from an explicit declaration.</summary>
 	public bool IsDeclared { get; }
 }
 
@@ -60,6 +78,11 @@ public sealed class UmlClassNode
 /// </summary>
 public sealed class UmlRelationshipEdge
 {
+	/// <summary>Initializes a directed relationship edge.</summary>
+	/// <param name="from">Source class.</param>
+	/// <param name="to">Target class.</param>
+	/// <param name="label">Relationship label.</param>
+	/// <param name="lineNumber">Source line.</param>
 	public UmlRelationshipEdge(string from, string to, string label, int lineNumber)
 	{
 		From = from;
@@ -68,12 +91,16 @@ public sealed class UmlRelationshipEdge
 		LineNumber = lineNumber;
 	}
 
+	/// <summary>Gets the source class.</summary>
 	public string From { get; }
 
+	/// <summary>Gets the target class.</summary>
 	public string To { get; }
 
+	/// <summary>Gets the relationship label.</summary>
 	public string Label { get; }
 
+	/// <summary>Gets the source line.</summary>
 	public int LineNumber { get; }
 }
 
@@ -82,6 +109,10 @@ public sealed class UmlRelationshipEdge
 /// </summary>
 public sealed class UmlGraph
 {
+	/// <summary>Initializes a graph and records whether it contains a cycle.</summary>
+	/// <param name="classes">Class nodes.</param>
+	/// <param name="relationships">Directed relationships.</param>
+	/// <param name="hasCycle">Whether a directed cycle was found.</param>
 	public UmlGraph(IReadOnlyList<UmlClassNode> classes, IReadOnlyList<UmlRelationshipEdge> relationships, bool hasCycle)
 	{
 		Classes = classes;
@@ -89,10 +120,13 @@ public sealed class UmlGraph
 		HasCycle = hasCycle;
 	}
 
+	/// <summary>Gets class nodes.</summary>
 	public IReadOnlyList<UmlClassNode> Classes { get; }
 
+	/// <summary>Gets relationship edges.</summary>
 	public IReadOnlyList<UmlRelationshipEdge> Relationships { get; }
 
+	/// <summary>Gets whether the graph contains a directed cycle.</summary>
 	public bool HasCycle { get; }
 }
 
@@ -101,20 +135,28 @@ public sealed class UmlGraph
 /// </summary>
 public sealed class UmlParseResult
 {
+	/// <summary>Initializes a parse result.</summary>
+	/// <param name="graph">Parsed graph.</param>
+	/// <param name="diagnostics">Parser diagnostics.</param>
 	public UmlParseResult(UmlGraph graph, IReadOnlyList<UmlDiagnostic> diagnostics)
 	{
 		Graph = graph;
 		Diagnostics = diagnostics;
 	}
 
+	/// <summary>Gets the parsed graph.</summary>
 	public UmlGraph Graph { get; }
 
+	/// <summary>Gets diagnostics in source order.</summary>
 	public IReadOnlyList<UmlDiagnostic> Diagnostics { get; }
 
+	/// <summary>Gets the number of errors.</summary>
 	public int ErrorCount => Diagnostics.Count(diagnostic => diagnostic.Severity == UmlDiagnosticSeverity.Error);
 
+	/// <summary>Gets the number of warnings.</summary>
 	public int WarningCount => Diagnostics.Count(diagnostic => diagnostic.Severity == UmlDiagnosticSeverity.Warning);
 
+	/// <summary>Gets whether the graph has no errors.</summary>
 	public bool IsValid => ErrorCount == 0;
 }
 
@@ -125,6 +167,9 @@ public static partial class UmlGraphParser
 {
 	private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
+	/// <summary>Parses class declarations and relationships from draft text.</summary>
+	/// <param name="draftText">Draft text; null is treated as empty.</param>
+	/// <returns>Graph and diagnostics.</returns>
 	public static UmlParseResult Parse(string? draftText)
 	{
 		var diagnostics = new List<UmlDiagnostic>();
@@ -230,6 +275,9 @@ public static partial class UmlGraphParser
 		return new UmlParseResult(new UmlGraph(classes, sortedRelationships, hasCycle), diagnostics);
 	}
 
+	/// <summary>Formats a graph into deterministic draft text.</summary>
+	/// <param name="graph">Graph to format.</param>
+	/// <returns>Canonical draft text.</returns>
 	public static string Normalize(UmlGraph graph)
 	{
 		var lines = new List<string>();
@@ -244,11 +292,19 @@ public static partial class UmlGraphParser
 		return string.Join(Environment.NewLine, lines);
 	}
 
+	/// <summary>Serializes a graph as indented JSON.</summary>
+	/// <param name="graph">Graph to serialize.</param>
+	/// <returns>JSON text.</returns>
 	public static string ToJson(UmlGraph graph)
 	{
 		return JsonSerializer.Serialize(graph, JsonOptions);
 	}
 
+	/// <summary>Attempts to deserialize and validate graph JSON.</summary>
+	/// <param name="json">JSON text.</param>
+	/// <param name="graph">Graph on success.</param>
+	/// <param name="error">Failure text.</param>
+	/// <returns><see langword="true" /> on success.</returns>
 	public static bool TryFromJson(string json, out UmlGraph? graph, out string error)
 	{
 		graph = null;

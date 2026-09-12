@@ -1,10 +1,14 @@
 namespace Workbench.Bounce;
 
+/// <summary>Scans a folder tree for WAV files and produces measured bounce metadata.</summary>
 public sealed class BounceTargetScanner
 {
 	private readonly WaveMetadataReader waveReader = new();
 	private readonly AudioPatternAnalyzer patternAnalyzer = new();
 
+	/// <summary>Scans the target folder recursively, skipping generated analyst output.</summary>
+	/// <param name="targetPath">Folder to scan.</param>
+	/// <returns>Discovered files and non-fatal warnings.</returns>
 	public BounceTargetReport Scan(string targetPath)
 	{
 		var fullTargetPath = Path.GetFullPath(targetPath);

@@ -6,6 +6,7 @@ namespace MouthbreatherStudio.Wpf.Workspaces.Catalog;
 
 public partial class CatalogWorkspaceControl : UserControl
 {
+    /// <summary>Initializes the catalog workspace and its view model.</summary>
     public CatalogWorkspaceControl()
     {
         InitializeComponent();

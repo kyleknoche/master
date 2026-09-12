@@ -2,8 +2,13 @@ using System.Diagnostics;
 
 namespace Workbench.Build;
 
+/// <summary>Runs dotnet build for a generated project and captures its output.</summary>
 public sealed class DotnetBuildRunner
 {
+	/// <summary>Builds the planned project, writes its log, and locates the resulting DLL.</summary>
+	/// <param name="plan">Build plan.</param>
+	/// <param name="cancellationToken">Token used to cancel the process and I/O.</param>
+	/// <returns>Build result and diagnostics.</returns>
 	public async Task<CovenBuildResult> BuildAsync(CovenBuildPlan plan, CancellationToken cancellationToken = default)
 	{
 		var startInfo = new ProcessStartInfo

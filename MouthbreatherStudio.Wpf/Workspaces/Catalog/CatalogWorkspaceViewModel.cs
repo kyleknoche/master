@@ -5,6 +5,7 @@ using System.Windows.Input;
 
 namespace MouthbreatherStudio.Wpf.Workspaces.Catalog;
 
+/// <summary>Coordinates catalog tree state, inspection data, validation, and demo module actions for the workspace.</summary>
 public sealed class CatalogWorkspaceViewModel : NotifyBase
 {
     private readonly DemoCatalogService catalogService = new();
@@ -18,6 +19,7 @@ public sealed class CatalogWorkspaceViewModel : NotifyBase
     private CatalogBottomTab selectedBottomTab;
     private bool isBottomPanelExpanded = true;
 
+    /// <summary>Initializes the workspace services, commands, and seed catalog.</summary>
     public CatalogWorkspaceViewModel()
     {
         omlNavigationService = new DemoOmlNavigationService(AddInfo);
@@ -34,24 +36,41 @@ public sealed class CatalogWorkspaceViewModel : NotifyBase
         Load();
     }
 
+    /// <summary>Gets the rows currently visible after expansion and search filtering.</summary>
     public ObservableCollection<CatalogTreeRowViewModel> VisibleRows { get; } = [];
+    /// <summary>Gets newest-first activity messages for the workspace.</summary>
     public ObservableCollection<ActivityEntry> ActivityEntries { get; } = [];
+    /// <summary>Gets validation findings from the most recent validation operation.</summary>
     public ObservableCollection<ValidationEntry> ValidationEntries { get; } = [];
+    /// <summary>Gets general fields displayed for the selected item.</summary>
     public ObservableCollection<InspectorField> InspectorFields { get; } = [];
+    /// <summary>Gets parameter fields displayed for the selected item.</summary>
     public ObservableCollection<InspectorField> InspectorParameters { get; } = [];
+    /// <summary>Gets provenance fields displayed for the selected output.</summary>
     public ObservableCollection<InspectorField> InspectorProvenance { get; } = [];
+    /// <summary>Gets log messages for the selected module run.</summary>
     public ObservableCollection<RunLogEntry> SelectedRunLog { get; } = [];
 
+    /// <summary>Gets the command that reloads the seed catalog.</summary>
     public ICommand RefreshCommand { get; }
+    /// <summary>Gets the command that validates the catalog.</summary>
     public ICommand ValidateCommand { get; }
+    /// <summary>Gets the command that expands every tree row.</summary>
     public ICommand ExpandAllCommand { get; }
+    /// <summary>Gets the command that collapses every tree row.</summary>
     public ICommand CollapseAllCommand { get; }
+    /// <summary>Gets the command that clears the search text.</summary>
     public ICommand ClearSearchCommand { get; }
+    /// <summary>Gets the command that executes the selected module.</summary>
     public ICommand RunModuleCommand { get; }
+    /// <summary>Gets the command that links the selected item to OML.</summary>
     public ICommand AddToOmlCommand { get; }
+    /// <summary>Gets the command that requests focus for the selected item in OML.</summary>
     public ICommand FocusInOmlCommand { get; }
+    /// <summary>Gets the command that copies the selected item identifier to the clipboard.</summary>
     public ICommand CopyIdCommand { get; }
 
+    /// <summary>Gets or sets the selected tree row and refreshes the inspector when it changes.</summary>
     public CatalogTreeRowViewModel? SelectedRow
     {
         get => selectedRow;
@@ -67,8 +86,10 @@ public sealed class CatalogWorkspaceViewModel : NotifyBase
         }
     }
 
+    /// <summary>Gets the catalog item represented by <see cref="SelectedRow" />, if one is selected.</summary>
     public CatalogItem? SelectedItem => SelectedRow?.Item;
 
+    /// <summary>Gets or sets the case-insensitive text used to filter visible rows.</summary>
     public string SearchText
     {
         get => searchText;
@@ -82,18 +103,21 @@ public sealed class CatalogWorkspaceViewModel : NotifyBase
         }
     }
 
+    /// <summary>Gets or sets the lower-panel tab displayed by the workspace.</summary>
     public CatalogBottomTab SelectedBottomTab
     {
         get => selectedBottomTab;
         set => SetProperty(ref selectedBottomTab, value);
     }
 
+    /// <summary>Gets or sets whether the lower panel is expanded.</summary>
     public bool IsBottomPanelExpanded
     {
         get => isBottomPanelExpanded;
         set => SetProperty(ref isBottomPanelExpanded, value);
     }
 
+    /// <summary>Gets a concise count of visible and selected catalog rows.</summary>
     public string StatusText
     {
         get
@@ -108,14 +132,18 @@ public sealed class CatalogWorkspaceViewModel : NotifyBase
         }
     }
 
+    /// <summary>Gets the display text describing the most recent validation time.</summary>
     public string ValidationStatusText => lastValidatedAt is null
         ? "Last validated: never"
         : $"Last validated: {lastValidatedAt:yyyy-MM-dd HH:mm}  OK";
 
+    /// <summary>Gets a compact summary of the selected item's kind, state, and OML membership.</summary>
     public string SelectedSummary => SelectedItem is null
         ? "No selection"
         : $"{SelectedItem.Kind} / {SelectedItem.State} / OML {SelectedItem.OmlState}";
 
+    /// <summary>Toggles expansion of a row that has children and rebuilds the visible list.</summary>
+    /// <param name="row">Row whose expansion state should change.</param>
     public void ToggleRow(CatalogTreeRowViewModel row)
     {
         if (!row.HasChildren)
@@ -127,6 +155,7 @@ public sealed class CatalogWorkspaceViewModel : NotifyBase
         RebuildVisibleRows();
     }
 
+    /// <summary>Loads the demo catalog, rebuilds tree rows, and selects the first useful item.</summary>
     public void Load()
     {
         var root = catalogService.LoadSeedCatalog();
@@ -382,10 +411,15 @@ public sealed class CatalogWorkspaceViewModel : NotifyBase
     }
 }
 
+/// <summary>Adapts a catalog item into a bindable row in the hierarchical catalog tree.</summary>
 public sealed class CatalogTreeRowViewModel : NotifyBase
 {
     private bool isExpanded;
 
+    /// <summary>Initializes a row with its item, tree depth, and optional parent row.</summary>
+    /// <param name="item">Catalog item represented by the row.</param>
+    /// <param name="depth">Zero-based depth in the catalog tree.</param>
+    /// <param name="parent">Parent row, or <see langword="null" /> for a root row.</param>
     public CatalogTreeRowViewModel(CatalogItem item, int depth, CatalogTreeRowViewModel? parent)
     {
         Item = item;
@@ -393,26 +427,41 @@ public sealed class CatalogTreeRowViewModel : NotifyBase
         Parent = parent;
     }
 
+    /// <summary>Gets the catalog item represented by this row.</summary>
     public CatalogItem Item { get; }
+    /// <summary>Gets the zero-based depth of this row.</summary>
     public int Depth { get; }
+    /// <summary>Gets the parent row, or <see langword="null" /> for a root row.</summary>
     public CatalogTreeRowViewModel? Parent { get; }
+    /// <summary>Gets child rows in catalog order.</summary>
     public ObservableCollection<CatalogTreeRowViewModel> Children { get; } = [];
+    /// <summary>Gets whether this row currently has child rows.</summary>
     public bool HasChildren => Children.Count > 0;
 
+    /// <summary>Gets or sets whether child rows are expanded in the tree.</summary>
     public bool IsExpanded
     {
         get => isExpanded;
         set => SetProperty(ref isExpanded, value);
     }
 
+    /// <summary>Gets the compact expansion glyph used by the workspace.</summary>
     public string Chevron => HasChildren ? IsExpanded ? "v" : ">" : "";
+    /// <summary>Gets the item name shown in the tree.</summary>
     public string Name => Item.Name;
+    /// <summary>Gets the item kind shown in the tree.</summary>
     public string Type => Item.Kind.ToString();
+    /// <summary>Gets the item state shown in the tree.</summary>
     public string State => Item.State.ToString();
+    /// <summary>Gets the source or owner label, or an empty string when absent.</summary>
     public string SourceOrOwner => Item.SourceOrOwner ?? "";
+    /// <summary>Gets the item modification timestamp formatted for display.</summary>
     public string Modified => Item.ModifiedAt.ToString("yyyy-MM-dd HH:mm");
+    /// <summary>Gets the OML membership state shown in the tree.</summary>
     public string Oml => Item.OmlState.ToString();
+    /// <summary>Gets the stable item identifier shown in the tree.</summary>
     public string Id => Item.Id;
+    /// <summary>Gets the short text glyph representing the item kind.</summary>
     public string Icon => Item.Kind switch
     {
         CatalogItemKind.Project => "PRJ",
@@ -427,6 +476,7 @@ public sealed class CatalogTreeRowViewModel : NotifyBase
         _ => "OBJ"
     };
 
+    /// <summary>Gets the display accent associated with the item kind.</summary>
     public string Accent => Item.Kind switch
     {
         CatalogItemKind.Module => "#E3A322",
@@ -437,8 +487,12 @@ public sealed class CatalogTreeRowViewModel : NotifyBase
         _ => "#28D7E7"
     };
 
+    /// <summary>Gets the tooltip text containing the item's identifying and state information.</summary>
     public string Tooltip => $"{Item.Name}\n{Item.Kind} / {Item.State}\nID: {Item.Id}\nOML: {Item.OmlState}\n{Item.Description}";
 
+    /// <summary>Determines whether the item fields contain the supplied case-insensitive search text.</summary>
+    /// <param name="query">Search text to find.</param>
+    /// <returns><see langword="true" /> when any searchable field contains the query.</returns>
     public bool Matches(string query)
     {
         if (string.IsNullOrWhiteSpace(query))
@@ -450,6 +504,7 @@ public sealed class CatalogTreeRowViewModel : NotifyBase
         return haystack.Contains(query, StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>Notifies bindings that derived display values should be reevaluated.</summary>
     public void Refresh()
     {
         OnPropertyChanged(nameof(State));
@@ -458,12 +513,19 @@ public sealed class CatalogTreeRowViewModel : NotifyBase
     }
 }
 
+/// <summary>Names one label/value pair displayed by the inspector.</summary>
+/// <param name="Name">Display label.</param>
+/// <param name="Value">Display value.</param>
 public sealed record InspectorField(string Name, string Value);
 
+/// <summary>Creates the deterministic seed catalog used by the current workspace slice.</summary>
 public sealed class DemoCatalogService
 {
+    /// <summary>Gets the most recently created project catalog root.</summary>
     public ProjectCatalogItem? Root { get; private set; }
 
+    /// <summary>Creates and stores the sample Night Drive catalog hierarchy.</summary>
+    /// <returns>The new project root and its child catalog items.</returns>
     public ProjectCatalogItem LoadSeedCatalog()
     {
         var now = DateTimeOffset.Now;
@@ -642,6 +704,13 @@ public sealed class DemoCatalogService
         return root;
     }
 
+    /// <summary>Builds a completed sample module-run record and its input/output references.</summary>
+    /// <param name="runId">Stable run identifier.</param>
+    /// <param name="module">Module that produced the run.</param>
+    /// <param name="startedAt">Run start time.</param>
+    /// <param name="outputId">Identifier of the output referenced by the run.</param>
+    /// <param name="outputName">Display name of the output.</param>
+    /// <returns>A populated completed module-run record.</returns>
     public static ModuleRunCatalogItem BuildRun(string runId, ModuleCatalogItem module, DateTimeOffset startedAt, string outputId, string outputName)
     {
         var run = new ModuleRunCatalogItem
@@ -671,6 +740,12 @@ public sealed class DemoCatalogService
         return run;
     }
 
+    /// <summary>Builds a sample output record with audio metadata and provenance.</summary>
+    /// <param name="outputId">Stable output identifier.</param>
+    /// <param name="outputName">Output file name shown in the catalog.</param>
+    /// <param name="run">Run that produced the output.</param>
+    /// <param name="createdAt">Output creation time.</param>
+    /// <returns>A populated output catalog item.</returns>
     public static OutputCatalogItem BuildOutput(string outputId, string outputName, ModuleRunCatalogItem run, DateTimeOffset createdAt)
     {
         return new OutputCatalogItem
@@ -706,8 +781,12 @@ public sealed class DemoCatalogService
     }
 }
 
+/// <summary>Performs the validation checks used by the demo catalog workspace.</summary>
 public sealed class DemoCatalogValidationService
 {
+    /// <summary>Checks identifiers, missing files, and relationship endpoints.</summary>
+    /// <param name="items">Catalog items to validate.</param>
+    /// <returns>Validation findings, including an informational success entry when none are found.</returns>
     public IReadOnlyList<ValidationEntry> Validate(IEnumerable<CatalogItem> items)
     {
         var list = items.ToList();
@@ -752,10 +831,15 @@ public sealed class DemoCatalogValidationService
     }
 }
 
+/// <summary>Creates deterministic-looking demo module runs and output records.</summary>
 public sealed class DemoModuleExecutionService
 {
     private int nextRun = 183;
 
+    /// <summary>Executes the demo operation for one module and audio source.</summary>
+    /// <param name="module">Module to execute.</param>
+    /// <param name="source">Audio source selected for processing.</param>
+    /// <returns>The new run record and the output record it produced.</returns>
     public (ModuleRunCatalogItem Run, OutputCatalogItem Output) Execute(ModuleCatalogItem module, AudioFileCatalogItem source)
     {
         var now = DateTimeOffset.Now;
@@ -768,16 +852,30 @@ public sealed class DemoModuleExecutionService
     }
 }
 
+/// <summary>Reports catalog-to-OML navigation requests through a supplied logger.</summary>
+/// <param name="log">Callback receiving a source label and message.</param>
 public sealed class DemoOmlNavigationService(Action<string, string> log)
 {
+    /// <summary>Reports that an item should be linked to OML.</summary>
+    /// <param name="item">Catalog item to link.</param>
     public void AddToOml(CatalogItem item) => log("OML", $"Linked {item.Id} to OML.");
+    /// <summary>Reports that an item should receive focus in OML.</summary>
+    /// <param name="item">Catalog item to focus.</param>
     public void FocusInOml(CatalogItem item) => log("OML", $"Focus requested for {item.Id}. OML navigation is stubbed for this catalog slice.");
 }
 
+/// <summary>Base implementation of property-change notification for WPF view models.</summary>
 public abstract class NotifyBase : INotifyPropertyChanged
 {
+    /// <summary>Raised after a bindable property changes.</summary>
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    /// <summary>Updates a field and raises a property-change event when the value differs.</summary>
+    /// <typeparam name="T">Type of the bindable field.</typeparam>
+    /// <param name="field">Field to update.</param>
+    /// <param name="value">New value.</param>
+    /// <param name="propertyName">Property name reported to listeners.</param>
+    /// <returns><see langword="true" /> when the field changed.</returns>
     protected bool SetProperty<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
     {
         if (EqualityComparer<T>.Default.Equals(field, value))
@@ -790,16 +888,28 @@ public abstract class NotifyBase : INotifyPropertyChanged
         return true;
     }
 
+    /// <summary>Raises <see cref="PropertyChanged" /> for the specified property.</summary>
+    /// <param name="propertyName">Property name reported to listeners.</param>
     protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 }
 
+/// <summary>Small command adapter for binding an action and optional availability predicate.</summary>
+/// <param name="execute">Action invoked when the command executes.</param>
+/// <param name="canExecute">Optional predicate controlling command availability.</param>
 public sealed class RelayCommand(Action<object?> execute, Predicate<object?>? canExecute = null) : ICommand
 {
+    /// <summary>Raised when the result of <see cref="CanExecute" /> may have changed.</summary>
     public event EventHandler? CanExecuteChanged;
+    /// <summary>Determines whether the command can execute for the supplied parameter.</summary>
+    /// <param name="parameter">Command parameter.</param>
+    /// <returns>The predicate result, or <see langword="true" /> when no predicate was supplied.</returns>
     public bool CanExecute(object? parameter) => canExecute?.Invoke(parameter) ?? true;
+    /// <summary>Invokes the command action.</summary>
+    /// <param name="parameter">Command parameter.</param>
     public void Execute(object? parameter) => execute(parameter);
+    /// <summary>Notifies WPF that command availability should be reevaluated.</summary>
     public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
 }

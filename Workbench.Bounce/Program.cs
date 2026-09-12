@@ -1,7 +1,11 @@
 namespace Workbench.Bounce;
 
+/// <summary>Command-line entry point for bounce and Reason evidence workflows.</summary>
 public static class Program
 {
+	/// <summary>Runs scan, analysis, or Reason interrogation based on command-line arguments.</summary>
+	/// <param name="args">Command-line arguments.</param>
+	/// <returns>Zero for success, one for scan warnings or missing Reason input, or two for invalid usage.</returns>
 	public static async Task<int> Main(string[] args)
 	{
 		if (args.Length >= 3 && args[0].Equals("reason-scan", StringComparison.OrdinalIgnoreCase))

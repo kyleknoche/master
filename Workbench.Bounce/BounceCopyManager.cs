@@ -1,7 +1,12 @@
 namespace Workbench.Bounce;
 
+/// <summary>Copies scanned audio files into a normalized analyst-output folder.</summary>
 public sealed class BounceCopyManager
 {
+	/// <summary>Copies each file using its generated analyst filename.</summary>
+	/// <param name="report">Scan report containing source files.</param>
+	/// <param name="cancellationToken">Token used to cancel copying.</param>
+	/// <returns>Output folder path.</returns>
 	public async Task<string> CopyRenamedAsync(BounceTargetReport report, CancellationToken cancellationToken = default)
 	{
 		var copyRoot = Path.Combine(report.TargetPath, "mbpers-audio-analyst-renamed");

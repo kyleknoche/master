@@ -1,7 +1,11 @@
 namespace Workbench.Build;
 
+/// <summary>Extracts compiler errors and warnings from a dotnet build log.</summary>
 public static class BuildLogParser
 {
+	/// <summary>Returns trimmed lines containing error or warning markers.</summary>
+	/// <param name="logText">Combined build output.</param>
+	/// <returns>Diagnostic lines in log order.</returns>
 	public static IReadOnlyList<string> Parse(string logText)
 	{
 		var diagnostics = new List<string>();

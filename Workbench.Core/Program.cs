@@ -2,8 +2,12 @@ using Workbench.Core.Artifacts;
 
 namespace Workbench.Core;
 
+/// <summary>Command-line smoke-test entry point for the Workbench.Core assembly.</summary>
 public static class Program
 {
+	/// <summary>Runs the artifact topology smoke test.</summary>
+	/// <param name="args">Optional command-line arguments.</param>
+	/// <returns>Zero on success, one on smoke-test failure, or two for invalid usage.</returns>
 	public static int Main(string[] args)
 	{
 		if (args.Length == 0 || args[0].Equals("smoke", StringComparison.OrdinalIgnoreCase))

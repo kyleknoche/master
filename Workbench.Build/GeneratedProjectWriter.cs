@@ -2,8 +2,12 @@ using System.Text.Json;
 
 namespace Workbench.Build;
 
+/// <summary>Writes the generated C# project, plugin source, manifest, prompt, and graph files.</summary>
 public sealed class GeneratedProjectWriter
 {
+	/// <summary>Writes all source and traceability files for a build plan.</summary>
+	/// <param name="plan">Plan describing output paths and request values.</param>
+	/// <param name="cancellationToken">Token used to cancel file operations.</param>
 	public async Task WriteAsync(CovenBuildPlan plan, CancellationToken cancellationToken = default)
 	{
 		var coreProjectPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "Workbench.Core", "Workbench.Core.csproj"));
@@ -58,6 +62,7 @@ using Workbench.Core.Plugins;
 
 namespace Generated.CovenPlugins;
 
+/// <summary>Generated plugin implementation for one COVEN artifact request.</summary>
 public sealed class {{className}} : IMBSPlugin
 {
 	public MBSPluginManifest Manifest { get; } = new(

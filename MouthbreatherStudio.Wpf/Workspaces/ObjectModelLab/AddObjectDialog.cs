@@ -6,14 +6,23 @@ using Microsoft.Win32;
 
 namespace MouthbreatherStudio.Wpf.Workspaces.ObjectModelLab;
 
+/// <summary>Identifies the source kind for an object added to OML.</summary>
 public enum AddObjectKind
 {
+	/// <summary>Existing Dynamic-Link Library (DLL).</summary>
 	ExistingDll,
+	/// <summary>Script-defined object.</summary>
 	ScriptObject
 }
 
+/// <summary>Captures the user's object-addition choice.</summary>
+/// <param name="Kind">Selected object kind.</param>
+/// <param name="DisplayName">Object display name.</param>
+/// <param name="DllPath">Selected DLL path, when applicable.</param>
+/// <param name="ScriptText">Script body, when applicable.</param>
 public sealed record AddObjectDialogResult(AddObjectKind Kind, string DisplayName, string? DllPath, string? ScriptText);
 
+/// <summary>Dialog for adding an existing DLL object or script object to OML.</summary>
 public sealed class AddObjectDialog : Window
 {
 	private readonly RadioButton _existingDllOption;
@@ -23,8 +32,10 @@ public sealed class AddObjectDialog : Window
 	private readonly TextBox _scriptTextBox;
 	private readonly TextBlock _validationText;
 
+	/// <summary>Gets the accepted dialog result, or null before acceptance.</summary>
 	public AddObjectDialogResult? Result { get; private set; }
 
+	/// <summary>Initializes the add-object dialog.</summary>
 	public AddObjectDialog()
 	{
 		Title = "Add OML Object";

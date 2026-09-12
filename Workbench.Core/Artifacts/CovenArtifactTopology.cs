@@ -1,7 +1,11 @@
 namespace Workbench.Core.Artifacts;
 
+/// <summary>Analyzes an artifact dependency graph for ordering and structural errors.</summary>
 public sealed class CovenArtifactTopology
 {
+	/// <summary>Analyzes duplicates, missing nodes, cycles, orphan artifacts, and build order.</summary>
+	/// <param name="graph">Graph to analyze.</param>
+	/// <returns>A topology result containing the ordered artifacts and diagnostics.</returns>
 	public CovenArtifactTopologyResult Analyze(CovenArtifactGraph graph)
 	{
 		var artifacts = graph.Artifacts.ToList();

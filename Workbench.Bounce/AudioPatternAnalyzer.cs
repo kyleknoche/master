@@ -2,8 +2,13 @@ using System.Security.Cryptography;
 
 namespace Workbench.Bounce;
 
+/// <summary>Analyzes 16-bit PCM waveform samples and classifies their audible characteristics.</summary>
 public sealed class AudioPatternAnalyzer
 {
+	/// <summary>Reads sample data and calculates amplitude, silence, crossing, and fingerprint values.</summary>
+	/// <param name="filePath">WAV file path.</param>
+	/// <param name="metadata">Previously read WAV metadata.</param>
+	/// <returns>Measured analysis, or an unsupported result for non-PCM/non-16-bit input.</returns>
 	public AudioPatternAnalysis Analyze(string filePath, WaveMetadata metadata)
 	{
 		if (metadata.FormatTag != 1 || metadata.BitsPerSample != 16)

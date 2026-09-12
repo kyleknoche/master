@@ -18,9 +18,12 @@ public partial class MusicMatchmakingControl : UserControl
 	private bool _isPreviewing;
 	private AcceptedMusicMatch? _acceptedMatch;
 
+	/// <summary>Raised when the accepted relationship should open in Object Model Lab (OML).</summary>
 	public event EventHandler<AcceptedMusicMatch>? OpenInOmlRequested;
+	/// <summary>Raised when the user accepts a candidate relationship.</summary>
 	public event EventHandler<AcceptedMusicMatch>? MatchAccepted;
 
+	/// <summary>Initializes the matchmaking workspace and its candidate preview.</summary>
 	public MusicMatchmakingControl()
 	{
 		InitializeComponent();
@@ -241,6 +244,21 @@ public partial class MusicMatchmakingControl : UserControl
 	private const string _generatedDocumentHeader = "Generated OML relationship document:";
 }
 
+/// <summary>Describes one candidate asset considered for a music relationship.</summary>
+/// <param name="Name">Candidate name.</param>
+/// <param name="AssetType">Candidate asset type.</param>
+/// <param name="Bpm">Tempo in beats per minute.</param>
+/// <param name="Key">Musical key.</param>
+/// <param name="Length">Human-readable length.</param>
+/// <param name="Origin">Candidate source.</param>
+/// <param name="Score">Compatibility score from zero to one.</param>
+/// <param name="Tags">Comma-separated descriptive tags.</param>
+/// <param name="Reason">Explanation for the compatibility score.</param>
+/// <param name="TransposeSemitones">Suggested pitch shift.</param>
+/// <param name="TimeStretchRatio">Suggested time-stretch ratio.</param>
+/// <param name="GainDb">Suggested gain adjustment in decibels.</param>
+/// <param name="TrimStart">Suggested trim start.</param>
+/// <param name="TrimEnd">Suggested trim end.</param>
 public sealed record MusicCandidate(
 	string Name,
 	string AssetType,
@@ -257,6 +275,17 @@ public sealed record MusicCandidate(
 	string TrimStart,
 	string TrimEnd);
 
+/// <summary>Records an accepted relationship between a source and matched music object.</summary>
+/// <param name="SourceObject">Source object identifier or label.</param>
+/// <param name="MatchedObject">Matched candidate identifier or label.</param>
+/// <param name="RelationshipType">Relationship predicate.</param>
+/// <param name="CompatibilityScore">Acceptance score.</param>
+/// <param name="AcceptedAt">Acceptance timestamp.</param>
+/// <param name="TransposeSemitones">Pitch transformation.</param>
+/// <param name="TimeStretchRatio">Time-stretch transformation.</param>
+/// <param name="GainDb">Gain transformation in decibels.</param>
+/// <param name="TrimStart">Trim start.</param>
+/// <param name="TrimEnd">Trim end.</param>
 public sealed record AcceptedMusicMatch(
 	string SourceObject,
 	string MatchedObject,
@@ -269,6 +298,8 @@ public sealed record AcceptedMusicMatch(
 	string TrimStart,
 	string TrimEnd)
 {
+	/// <summary>Formats the accepted relationship as OML relationship text.</summary>
+	/// <returns>Human-readable OML document.</returns>
 	public string ToOmlDocument() =>
 		$"relationship {RelationshipType} {{\n" +
 		$"    source: \"{SourceObject}\"\n" +

@@ -1,7 +1,11 @@
 namespace Workbench.Build;
 
+/// <summary>Resolves and prepares the filesystem layout for generated artifacts.</summary>
 public sealed class ArtifactOutputManager
 {
+	/// <summary>Creates a deterministic artifact build plan.</summary>
+	/// <param name="request">Build request.</param>
+	/// <returns>Resolved build plan.</returns>
 	public CovenBuildPlan CreatePlan(CovenBuildRequest request)
 	{
 		var artifactFolder = Path.Combine(request.ArtifactsRoot, "coven", request.ArtifactId);
@@ -22,6 +26,8 @@ public sealed class ArtifactOutputManager
 			Path.Combine(artifactFolder, "graph.json"));
 	}
 
+	/// <summary>Creates the artifact, source, binary, and intermediate folders.</summary>
+	/// <param name="plan">Plan whose folders should be prepared.</param>
 	public void PrepareFolders(CovenBuildPlan plan)
 	{
 		Directory.CreateDirectory(plan.ArtifactFolder);

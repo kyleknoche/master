@@ -1,9 +1,15 @@
 namespace Workbench.Plugins;
 
+/// <summary>Validates loaded devices, handles duplicate IDs, and assigns rack slots.</summary>
 public sealed class PluginRackMounter
 {
 	private readonly PluginDependencyResolver dependencyResolver = new();
 
+	/// <summary>Mounts devices into deterministic slot order while preserving load errors.</summary>
+	/// <param name="sourceFolder">Folder or source label.</param>
+	/// <param name="devices">Loaded devices.</param>
+	/// <param name="loadErrors">Errors already found during loading.</param>
+	/// <returns>Ordered mount report.</returns>
 	public PluginLoadReport Mount(string sourceFolder, IReadOnlyList<LoadedPluginDevice> devices, IReadOnlyList<PluginLoadError> loadErrors)
 	{
 		var errors = loadErrors.ToList();

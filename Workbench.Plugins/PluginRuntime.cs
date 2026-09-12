@@ -1,11 +1,15 @@
 namespace Workbench.Plugins;
 
+/// <summary>Coordinates explicit plugin discovery, loading, validation, and mounting.</summary>
 public sealed class PluginRuntime
 {
 	private readonly PluginScanner scanner = new();
 	private readonly PluginAssemblyLoader loader = new();
 	private readonly PluginRackMounter mounter = new();
 
+	/// <summary>Scans a folder recursively and mounts all loadable plugin DLLs.</summary>
+	/// <param name="pluginFolder">Plugin folder.</param>
+	/// <returns>Mount report including partial failures.</returns>
 	public PluginLoadReport ScanAndMount(string pluginFolder)
 	{
 		if (!Directory.Exists(pluginFolder))
@@ -25,6 +29,10 @@ public sealed class PluginRuntime
 		return mounter.Mount(pluginFolder, devices, errors);
 	}
 
+	/// <summary>Loads and mounts an explicit list of plugin DLL paths.</summary>
+	/// <param name="sourceName">Source label stored in the report.</param>
+	/// <param name="dllPaths">DLL paths to load.</param>
+	/// <returns>Mount report including missing files and load failures.</returns>
 	public PluginLoadReport ScanAndMountFiles(string sourceName, IReadOnlyList<string> dllPaths)
 	{
 		var errors = new List<PluginLoadError>();

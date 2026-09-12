@@ -3,8 +3,13 @@ using System.Text;
 
 namespace Workbench.Bounce;
 
+/// <summary>Writes measured bounce data as comma-separated values (CSV).</summary>
 public sealed class BounceCsvWriter
 {
+	/// <summary>Writes one CSV row per discovered audio file.</summary>
+	/// <param name="report">Scan report to write.</param>
+	/// <param name="cancellationToken">Token used to cancel writing.</param>
+	/// <returns>Written CSV path.</returns>
 	public async Task<string> WriteAsync(BounceTargetReport report, CancellationToken cancellationToken = default)
 	{
 		var csvPath = Path.Combine(report.TargetPath, "bounce-analysis.csv");

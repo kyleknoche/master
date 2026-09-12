@@ -1,11 +1,16 @@
 namespace Workbench.Build;
 
+/// <summary>Coordinates project generation, restore, and DLL compilation for one plugin request.</summary>
 public sealed class CovenDllForge
 {
 	private readonly ArtifactOutputManager outputManager = new();
 	private readonly GeneratedProjectWriter projectWriter = new();
 	private readonly DotnetBuildRunner buildRunner = new();
 
+	/// <summary>Creates and builds a generated plugin project.</summary>
+	/// <param name="request">Artifact build request.</param>
+	/// <param name="cancellationToken">Token used to cancel generation or processes.</param>
+	/// <returns>Build result with artifact paths and diagnostics.</returns>
 	public async Task<CovenBuildResult> BuildPluginAsync(CovenBuildRequest request, CancellationToken cancellationToken = default)
 	{
 		var plan = outputManager.CreatePlan(request);

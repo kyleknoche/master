@@ -17,6 +17,7 @@ public partial class OmlGridFrameControl : UserControl
 	private Point _dragOrigin;
 	private OmlVector3 _dragNodeOrigin;
 
+	/// <summary>Initializes an empty OML grid frame.</summary>
 	public OmlGridFrameControl()
 	{
 		InitializeComponent();
@@ -24,6 +25,11 @@ public partial class OmlGridFrameControl : UserControl
 		Loaded += (_, _) => RenderSurface();
 	}
 
+	/// <summary>Replaces the surface with a visual relationship between two music objects.</summary>
+	/// <param name="sourceObject">Source object label.</param>
+	/// <param name="matchedObject">Matched object label.</param>
+	/// <param name="relationshipType">Relationship label.</param>
+	/// <param name="confidence">Relationship confidence from zero to one.</param>
 	public void LoadMusicRelationship(string sourceObject, string matchedObject, string relationshipType, double confidence)
 	{
 		ClearSurface();

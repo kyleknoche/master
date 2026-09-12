@@ -2,8 +2,12 @@ using Workbench.Data.Records;
 
 namespace Workbench.Data;
 
+/// <summary>Command-line smoke-test entry point for Workbench.Data.</summary>
 public static class Program
 {
+	/// <summary>Runs the JSON repository smoke test.</summary>
+	/// <param name="args">Optional storage-root argument.</param>
+	/// <returns>Zero on success or two for invalid usage.</returns>
 	public static async Task<int> Main(string[] args)
 	{
 		if (args.Length == 0 || args[0].Equals("smoke", StringComparison.OrdinalIgnoreCase))

@@ -3,8 +3,10 @@ using Workbench.Core.Plugins;
 
 namespace Workbench.BasicModules;
 
+/// <summary>Example automation-ready file module that applies a first-pass feedback-delay reverb.</summary>
 public sealed class BasicReverbFileModule : IStudioFileModule
 {
+	/// <summary>Gets the plugin manifest exposed to the host.</summary>
 	public MBSPluginManifest Manifest { get; } = new(
 		"studio.basic.reverb-file",
 		"Basic Reverb File Module",
@@ -15,6 +17,7 @@ public sealed class BasicReverbFileModule : IStudioFileModule
 		"Audio Processor",
 		100);
 
+	/// <summary>Gets the supported reverb parameter definitions.</summary>
 	public IReadOnlyList<StudioModuleParameter> Parameters { get; } =
 	[
 		new("mix", "Mix", StudioModuleParameterType.Percent, "25", "0", "100", "%", true, StudioAutomationMode.Envelope, [], "Wet/dry balance."),
@@ -24,6 +27,10 @@ public sealed class BasicReverbFileModule : IStudioFileModule
 		new("quality", "Quality", StudioModuleParameterType.Choice, "Balanced", null, null, "", false, StudioAutomationMode.Static, ["Draft", "Balanced", "High"], "Processing quality mode.")
 	];
 
+	/// <summary>Processes a 16-bit PCM WAV input and writes audio and JSON report outputs.</summary>
+	/// <param name="request">Input, output, and effective parameter values.</param>
+	/// <param name="cancellationToken">Token used to cancel processing.</param>
+	/// <returns>Module result containing outputs or a failure diagnostic.</returns>
 	public StudioModuleResult Run(StudioModuleRequest request, CancellationToken cancellationToken = default)
 	{
 		if (!File.Exists(request.InputFilePath))

@@ -16,6 +16,7 @@ Favor verbose, human-readable implementation over clever compact code. Avoid mag
 4. `04-coven-artifact-graph.md`
 5. `05-quick-build-dll-forge.md`
 6. `06-plugin-rack-runtime.md`
+7. `07-complete-xml-documentation.md`
 
 ## Rule
 
@@ -24,3 +25,7 @@ Keep host-neutral COVEN and object-modeling functionality in `Workbench.Core`. N
 ## Nova Structure
 
 A Nova-leaning prompt system now exists in `prompts/nova` with modular folders for foundation, OML grid design slices, and engineering slices.
+
+## Agent Assessments And Provenance
+
+Agent reports, investigations, and handoffs live in [docs/agent-records](../docs/agent-records/README.md). Keep reusable instructions here and link to attributable reports there. An assessment or proposed contract is not adopted policy merely because it is saved in the repository.

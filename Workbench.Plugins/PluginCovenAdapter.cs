@@ -2,8 +2,12 @@ using Workbench.Core.Coven;
 
 namespace Workbench.Plugins;
 
+/// <summary>Adapts plugin mount slots into COVEN host rack devices.</summary>
 public sealed class PluginCovenAdapter
 {
+	/// <summary>Creates one host device for every slot in a mount report.</summary>
+	/// <param name="report">Plugin mount report.</param>
+	/// <returns>Host-facing rack devices.</returns>
 	public IReadOnlyList<PluginCovenRackDevice> CreateRackDevices(PluginLoadReport report)
 	{
 		return report.Slots.Select(CreateRackDevice).ToList();

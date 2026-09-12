@@ -1,7 +1,11 @@
 namespace Workbench.Build;
 
+/// <summary>Command-line smoke-test entry point for Workbench.Build.</summary>
 public static class Program
 {
+	/// <summary>Runs the build forge smoke test or reports usage.</summary>
+	/// <param name="args">Command-line arguments.</param>
+	/// <returns>Process exit code.</returns>
 	public static async Task<int> Main(string[] args)
 	{
 		if (args.Length == 0 || args[0].Equals("smoke", StringComparison.OrdinalIgnoreCase))

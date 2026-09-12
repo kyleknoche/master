@@ -2,8 +2,12 @@ namespace Workbench.Plugins;
 
 using Workbench.Core.Plugins;
 
+/// <summary>Command-line entry point for plugin scan and file-module operations.</summary>
 public static class Program
 {
+	/// <summary>Dispatches scan, explicit-file scan, and module commands.</summary>
+	/// <param name="args">Command-line arguments.</param>
+	/// <returns>Process exit code.</returns>
 	public static int Main(string[] args)
 	{
 		if (args.Length == 0)

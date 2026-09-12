@@ -5,12 +5,14 @@ using MouthbreatherStudio.Wpf.Workspaces.ObjectModelLab;
 
 namespace MouthbreatherStudio.Wpf;
 
+/// <summary>Main application window that switches among the active workspace controls.</summary>
 public partial class MainWindow : Window
 {
     private MusicMatchmakingControl? _matchmakingControl;
     private CatalogWorkspaceControl? _catalogControl;
     private AcceptedMusicMatch? _acceptedMatch;
 
+    /// <summary>Initializes the window and opens the music matchmaking workspace.</summary>
     public MainWindow()
     {
         InitializeComponent();

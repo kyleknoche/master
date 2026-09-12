@@ -40,3 +40,9 @@ There is intentionally no active UI project in this baseline. The next WPF app s
 - Resource investigation belongs in **Workbench.Core/SystemResources** until a dedicated plugin adapter exists.
 - Plugin DLL discovery is handled by `Workbench.Core/Plugins/MBSPluginLoader.cs`; plugin classes implement `IMBSPlugin`.
 - **KyleAI.Core** is intentionally present but inactive in Phase 1, reserved for future AI integration.
+
+## Documentation
+
+The repository-wide human-oriented XML reference is in
+[`docs/repository-documentation.xml`](docs/repository-documentation.xml). Each SDK-style project also
+generates an assembly XML documentation file beside its build output through `Directory.Build.props`.

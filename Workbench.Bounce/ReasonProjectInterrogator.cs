@@ -3,6 +3,7 @@ using System.Text.Json;
 
 namespace Workbench.Bounce;
 
+/// <summary>Collects transparent byte and string evidence from Reason project files.</summary>
 public sealed class ReasonProjectInterrogator
 {
 	private static readonly string[] EvidenceTokens =
@@ -30,6 +31,10 @@ public sealed class ReasonProjectInterrogator
 		"CRM-3",
 	];
 
+	/// <summary>Interrogates a Reason file without claiming to decode proprietary rack data.</summary>
+	/// <param name="reasonFilePath">Reason project path.</param>
+	/// <param name="bounceTargetPath">Associated bounce target path.</param>
+	/// <returns>Evidence report and explicit analysis limitations.</returns>
 	public ReasonProjectReport Interrogate(string reasonFilePath, string bounceTargetPath)
 	{
 		var fullReasonPath = Path.GetFullPath(reasonFilePath);
@@ -88,6 +93,10 @@ public sealed class ReasonProjectInterrogator
 			]);
 	}
 
+	/// <summary>Writes the report JSON and chunk map CSV.</summary>
+	/// <param name="report">Report to write.</param>
+	/// <param name="cancellationToken">Token used to cancel writing.</param>
+	/// <returns>Paths of the report JSON and chunk CSV.</returns>
 	public async Task<(string ReportPath, string ChunkCsvPath)> WriteAsync(ReasonProjectReport report, CancellationToken cancellationToken = default)
 	{
 		Directory.CreateDirectory(report.BounceTargetPath);
