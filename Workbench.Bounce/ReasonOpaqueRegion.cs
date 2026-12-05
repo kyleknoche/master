@@ -7,10 +7,12 @@ namespace Workbench.Bounce;
 /// <param name="Entropy">Measured byte entropy.</param>
 /// <param name="PrintableRatio">Ratio of printable bytes.</param>
 /// <param name="Interpretation">Human-readable interpretation.</param>
+/// <param name="EntryId">Container entry the offsets are relative to, or null when they are file offsets.</param>
 public sealed record ReasonOpaqueRegion(
 	long StartOffset,
 	long EndOffset,
 	long Length,
 	double Entropy,
 	double PrintableRatio,
-	string Interpretation);
+	string Interpretation,
+	uint? EntryId = null);

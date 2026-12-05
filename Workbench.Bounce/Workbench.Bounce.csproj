@@ -1,9 +1,48 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
+
+  <!--
+    Copies the native MBIPP library (built separately via CMake from Native/MbIpp -
+    see that folder's README.md) into this project's output directory, next to the
+    running assembly, which is where MbIppInterop's NativeLibrary.SetDllImportResolver
+    looks first. Each Condition="Exists(...)" means a machine that hasn't built
+    Native/MbIpp yet still builds and runs fine - AudioAnalysisBackend's managed
+    fallback covers that case at runtime, it just never gets to try the native path.
+  -->
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)..\Native\MbIpp\dist\mbipp.dll"
+          Condition="Exists('$(MSBuildThisFileDirectory)..\Native\MbIpp\dist\mbipp.dll')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>mbipp.dll</Link>
+    </None>
+    <None Include="$(MSBuildThisFileDirectory)..\Native\MbIpp\dist\libmbipp.so"
+          Condition="Exists('$(MSBuildThisFileDirectory)..\Native\MbIpp\dist\libmbipp.so')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>libmbipp.so</Link>
+    </None>
+    <None Include="$(MSBuildThisFileDirectory)..\Native\MbIpp\dist\libmbipp.dylib"
+          Condition="Exists('$(MSBuildThisFileDirectory)..\Native\MbIpp\dist\libmbipp.dylib')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>libmbipp.dylib</Link>
+    </None>
+  </ItemGroup>
+
+  <!--
+    Undocumented: a small bundled WAV that Program.cs's hidden "lovego" command runs through
+    the real WaveMetadataReader -> AudioPatternAnalyzer path if present. Not required for
+    anything else here - see Native/MbIpp/lovego.wav and Program.cs.
+  -->
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)..\Native\MbIpp\lovego.wav"
+          Condition="Exists('$(MSBuildThisFileDirectory)..\Native\MbIpp\lovego.wav')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>lovego.wav</Link>
+    </None>
+  </ItemGroup>
 
 </Project>

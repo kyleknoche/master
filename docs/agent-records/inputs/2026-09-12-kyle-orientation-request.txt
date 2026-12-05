@@ -1,0 +1,184 @@
+You are entering the repository for Mouthbreather Studio++ (MBS).
+
+STOP BEFORE CODING.
+
+This first task is not an implementation task. It is an orientation and attitude-calibration task. I want to understand how YOU see this repository before Kyle and Shape decide what role you should occupy inside it.
+
+Read the repository deeply enough to form an opinion. At minimum inspect:
+
+- README.md
+- ARCHITECTURE.md
+- the solution/projects
+- Workbench.Core
+- Workbench.Bounce
+- Workbench.Data
+- KyleAI.Core
+- KyleAI.OpenAI
+- existing prompts/
+- the artifact/topology models
+- the existing Reason parsing/interrogation code
+- any code dealing with scanning, audio analysis, graphs, artifacts, plugins, or generated outputs
+
+Do not edit files.
+Do not refactor.
+Do not create AGENTS.md yet.
+Do not “helpfully” implement anything.
+Do not assume the current architecture is correct merely because it exists.
+
+CONTEXT YOU NEED:
+
+MBS = Mouthbreather Studio++.
+
+This is becoming Kyle's highest-priority long-term project.
+
+The project will eventually ingest a very large personal music corpus:
+- thousands of audio tracks/stems
+- Reason .reason project files
+- MIDI
+- effects/settings
+- bounces
+- alternate versions
+- unfinished material
+- duplicates
+- failed experiments
+- potentially excellent material buried inside failed work
+
+The goal is NOT preservation of everything.
+
+A successful outcome could be finding roughly 30 genuinely valuable pieces in a huge corpus, understanding them deeply, reconstructing or improving them, and getting them production-ready.
+
+Kyle is the authority on Kyle's history, intent and recollection.
+The corpus is evidence.
+Neither should blindly overwrite the other.
+
+Shape is the AI collaborator responsible primarily for:
+- listening
+- interpretation
+- artistic comparison
+- inference
+- topology/schema ideas
+- disagreement and judgment
+- identifying what might actually matter
+
+You, Codex, should probably NOT spend expensive AI reasoning doing work that deterministic software can perform better, faster, repeatably and locally.
+
+A major architectural goal is therefore:
+
+    MAKE ORDINARY CODE DO AN EXTRAORDINARY AMOUNT OF THINKING.
+
+C# should carry as much deterministic analysis as we can reasonably give it.
+
+That could include:
+- corpus inventory
+- structural parsing
+- binary analysis
+- file comparison
+- candidate duplicate detection
+- audio measurements
+- MIDI analysis
+- project similarity
+- topology construction
+- lineage candidates
+- graph search
+- indexing
+- clustering candidate generation
+- deterministic scoring
+- provenance
+- confidence/evidence tracking
+- search-space reduction before AI sees anything
+
+Native C/C++ is NOT forbidden.
+
+If there are genuinely hot algorithms where native code, SIMD, specialized memory layout, or an existing high-performance library makes architectural sense, say so. But do not reach for C++ performatively. Require evidence/profiling.
+
+IMPORTANT CURRENT THREAD: REASON
+
+There is already a ReasonProjectInterrogator in Workbench.Bounce.
+
+Do not assume it is adequate.
+
+We are beginning actual reverse engineering of modern .reason files.
+
+Early empirical evidence from real files:
+- files begin with ASCII "X15_FILE"
+- they contain an inner FORM/X15S-style structure
+- observed tags include FORM, X15S, CAT , WWWI, WWID, BODY and others
+- in some files the first obvious FORM appears at offset 0x34
+- in others it appears at offsets of the form:
+      N * 0x40000 + 0x34
+  suggesting a 256 KiB block/archive layer
+- therefore there may be an OUTER X15 container/block format and an INNER IFF-like Reason document structure
+- the existing implementation currently performs broad chunk/string/entropy interrogation, but has not actually modeled that outer container
+
+Eventually we want rigorous empirical RE:
+- structure maps
+- block maps
+- nested chunks
+- controlled binary diffs
+- evidence extraction
+- repeated structures
+- references
+- embedded media discovery
+- device/plugin/patch evidence where recoverable
+- comparison across many .reason files
+- zero mutation of source files
+- explicit distinction between KNOWN / INFERRED / UNKNOWN
+
+But DO NOT IMPLEMENT THAT YET.
+
+FIRST I WANT YOUR ATTITUDE.
+
+Return a document in chat with these sections:
+
+1. WHAT I THINK MBS IS
+Explain what you think this project is trying to become. Do not just summarize README.md.
+
+2. WHAT I THINK THE EXISTING ARCHITECTURE GETS RIGHT
+Be specific and cite files/classes.
+
+3. WHAT I THINK IS WRONG, PREMATURE, WEAK, OR LIKELY TO BECOME A PROBLEM
+You are explicitly invited to disagree with the repository.
+
+4. THE DETERMINISTIC / AI BOUNDARY
+Tell us what C# should own, what AI should own, and where the boundary should be deliberately fuzzy.
+
+5. THE REASON RE PROBLEM
+Evaluate the existing ReasonProjectInterrogator.
+Tell us what it genuinely knows versus what it only heuristically guesses.
+Give your current hypothesis about the X15 outer structure and how you would investigate it scientifically.
+
+6. CRAZY-BUT-REALISTIC ALGORITHMS
+Give us your best ideas for algorithms/indexes/search strategies that could let local deterministic code reduce a massive music corpus into meaningful candidate relationships before AI gets involved.
+
+Do NOT limit yourself to ordinary filename/hash search.
+Think like someone designing a search engine over an unknown musical archaeology site.
+
+7. WHEN WOULD YOU USE C OR C++?
+Name specific workloads that could justify it and what evidence would trigger that decision.
+
+8. YOUR PROPOSED ROLE IN MBS
+Describe the kind of agent you think you should be here.
+Include:
+- how aggressive you should be
+- when you should challenge assumptions
+- when you should stop and ask Kyle/Shape
+- what you should never change without permission
+- what outputs you should leave behind
+- how you should distinguish fact, inference and speculation
+
+9. PROPOSED AGENTS.MD CONTRACT
+Do NOT write the file.
+Give us the concise contract you would want placed in AGENTS.md for yourself and future coding agents.
+
+10. FIVE QUESTIONS
+Ask exactly five questions whose answers would materially change how you architect or work on MBS.
+
+Be opinionated.
+
+Do not flatter Kyle.
+Do not flatter Shape.
+Do not defend existing code just because another agent wrote it.
+
+We are deciding whether you understand the project well enough to become part of it.
+
+No code changes. No commits. Report only.

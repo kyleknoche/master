@@ -2,7 +2,7 @@
 
 ## Current Composition
 
-Mouthbreather Studio++ is currently a library-only foundation. The previous WPF shell, WPF controls, and static navigation shell were retired so the new UI can start cleanly.
+Mouthbreather Studio++ combines the active MouthbreatherStudio.Wpf application with shared functionality libraries.
 
 - **Workbench.Core**
   - Owns shared contracts, COVEN Gen 1/2 models, artifact graph models, and host-neutral domain types.
@@ -21,12 +21,12 @@ Mouthbreather Studio++ is currently a library-only foundation. The previous WPF 
 
 ## Dependency Direction
 
-- A future UI app will be the composition root and may reference the other workbench feature projects.
+- MouthbreatherStudio.Wpf is the UI composition root and currently references Workbench.Core.
 - `Workbench.Data`, `Workbench.Build`, and `Workbench.Plugins` may reference `Workbench.Core`.
 - `Workbench.Core` stays host-neutral and should not reference WPF, data, build, plugin, or provider projects.
 
 ## Current Slice
 
-- Retired the old UI projects and old shell navigation metadata.
+- The active WPF app provides catalog, music matchmaking, and object model workspaces.
 - Kept the functionality libraries for object modeling, artifacts, persistence, build orchestration, plugins, AI contracts, provider integration, and bounce/audio workflows.
-- New UI work should start in a fresh app project and consume these libraries through explicit composition.
+- UI work continues in MouthbreatherStudio.Wpf and consumes libraries through explicit composition.

@@ -25,3 +25,14 @@ coverage/
 
 # Separate local workspace, not part of Studio++.
 HOmoney/
+
+# Generated configuration output
+Debug/
+Release/
+Native/**/build/
+Native/**/dist/
+
+# Local reference material and unrelated deployment archive
+/RealmSwitcher.reason
+/Reason_112_Operation_Manual.pdf
+/shape-space-three-gen-v2-deploy.zip

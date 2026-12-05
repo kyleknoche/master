@@ -9,6 +9,10 @@ namespace Workbench.Bounce;
 /// <param name="BounceTargetPath">Associated bounce target path.</param>
 /// <param name="ProgramVersion">Program version text.</param>
 /// <param name="SongFormatText">Detected song-format text.</param>
+/// <param name="ContainerFormat">Outer file format: X15 block container, or raw for files read as one byte stream.</param>
+/// <param name="SongInfo">Song info key/value pairs (tempo, length, signature, refills, version) from the song document.</param>
+/// <param name="ContainerEntries">Entries listed in the X15 container directory.</param>
+/// <param name="AudioEntries">Audio clips embedded in the X15 container.</param>
 /// <param name="Chunks">Recognized chunks.</param>
 /// <param name="OpaqueRegions">Regions without a decoded semantic structure.</param>
 /// <param name="SongEvidence">Song-related string evidence.</param>
@@ -24,6 +28,10 @@ public sealed record ReasonProjectReport(
 	string BounceTargetPath,
 	string ProgramVersion,
 	string SongFormatText,
+	string ContainerFormat,
+	IReadOnlyDictionary<string, string> SongInfo,
+	IReadOnlyList<ReasonContainerEntry> ContainerEntries,
+	IReadOnlyList<ReasonAudioEntry> AudioEntries,
 	IReadOnlyList<ReasonChunkRecord> Chunks,
 	IReadOnlyList<ReasonOpaqueRegion> OpaqueRegions,
 	IReadOnlyList<ReasonStringEvidence> SongEvidence,

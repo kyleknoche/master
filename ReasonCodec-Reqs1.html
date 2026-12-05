@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reason Codec Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an engineering plan Kyle reads, argues with, and keeps updating
+   IDEA the back of a Reason rack: classes are devices, calls are patch cables
+   PICTURE live object model on a rack panel; click a class or a scenario to trace cables
+   COLOUR rack charcoal band; cable red = disk I/O, CV blue = apps, gate yellow = facades
+   TYPE Barlow Condensed + Barlow
+   LAYOUT title and verdict, full-width rack diagram, detail panes, then reference sections */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbfa,#121316);--ink:light-dark(#17181b,#e9e9ec);--mute:light-dark(#5b5e66,#a3a6ae);--line:light-dark(#dcdde1,#2c2e34);--panel:light-dark(#f1f2f4,#1b1c20);--red:#d7262e;--blue:#2f6fe0;--yel:#e0aa12;--rack:#1d1e22}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(34px,5vw,52px);text-wrap:balance}
+h2{font-size:30px;margin-bottom:12px}
+h3{font-size:21px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:18px;max-width:62ch;margin-top:14px}
+.meta{color:var(--mute);font-size:14px;margin-top:10px}
+.nav{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:18px;font-size:15px}
+.nav a{color:var(--ink);text-decoration-color:var(--line);text-underline-offset:4px}
+.rack{background:var(--rack);color:#e9e9ec;padding-block:24px 28px}
+.rack .wrap{position:relative}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.ctl span{font-size:14px;color:#b9bcc4;margin-right:4px}
+button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #4a4d56;background:#2a2c31;color:#f1f1f3;cursor:pointer}
+button:hover{border-color:#8a8e99}
+button:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
+button[aria-pressed=true]{background:var(--yel);color:#17181b;border-color:var(--yel)}
+.diag{overflow-x:auto;border-radius:10px;background:#25262b;border:1px solid #33353c}
+.diag svg{display:block;width:100%;min-width:940px;height:auto}
+.node{cursor:pointer}
+.node:focus{outline:none}
+.node:focus-visible rect.box{stroke:#fff;stroke-width:3}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;color:#c9ccd3;margin-top:10px}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.pane{background:#2a2c31;border:1px solid #3a3c43;border-radius:10px;padding:16px 18px}
+.pane h3{color:#fff}
+.pane .st{color:#b9bcc4;font-size:14px;margin-bottom:8px}
+.pane ul,.pane ol{margin:6px 0 0;padding-left:20px}
+.pane li{margin:3px 0}
+.pane code{color:#ffd86a}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:99px;margin:2px 4px 2px 0;background:#3a3c43}
+.tag.disk{background:var(--red);color:#fff}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px 32px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td code,p code,li code{font-size:14px;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;font-size:13.5px;line-height:1.5;margin:0}
+.code{position:relative}
+.code button{position:absolute;top:8px;right:8px;min-height:32px;padding:0 10px;font-size:13px;background:var(--bg);color:var(--ink);border-color:var(--line)}
+.scroll{overflow-x:auto}
+.phase{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.phase b.n{font:700 28px "Barlow Condensed",sans-serif;color:var(--red)}
+.phase p{margin:2px 0 0}
+.done{color:var(--mute);font-size:15px}
+.rule{border-left:0;background:var(--panel);border-radius:10px;padding:18px 20px}
+.rule strong{color:var(--red)}
+.note{color:var(--mute);font-size:14px}
+.fit{white-space:nowrap}
+@media(max-width:720px){.panes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+<h1>Reason Codec: one class set owns every Reason byte</h1>
+<p class="lede">Everything we build for your Reason library (the Voice extractor, the census, the catalog, any UI) asks two facades for data. <b>ReasonCodec</b> knows the format, <b>LibraryStore</b> knows your library files, and only <b>FileStore</b> ever touches the disk. Round-trip validation runs on every write, and Silverdale stays read-only by rule, not by hope.</p>
+<p class="meta">Living plan, v1, Sat 5 Dec 2026. Home: <code>C:\Projects\master\Python\</code>. No code written yet; this is what I will build when you say go.</p>
+<nav class="nav scroll" aria-label="Sections"><a href="#model">Object model</a><a href="#rule">The rule</a><a href="#artifacts">Artifacts and settings</a><a href="#layout">Package layout</a><a href="#build">Build order</a><a href="#ui">UI ideas</a><a href="#future">Future thoughts</a><a href="#open">Open decisions</a></nav>
+</div></header>
+
+<section class="band rack" id="model"><div class="wrap">
+<div class="ctl" role="group" aria-label="Diagram mode"><span>Trace a scenario:</span>
+<button id="sc-none" aria-pressed="true">Explore classes</button>
+<button id="sc-extract" aria-pressed="false">Extract a keeper Voice</button>
+<button id="sc-meta" aria-pressed="false">Read song metadata</button>
+</div>
+<div class="diag"><svg id="uml" viewBox="0 0 1200 540" role="img" aria-label="Object model: apps call ReasonCodec and LibraryStore; both reach disk only through FileStore, which checks PathPolicy; the model classes never touch disk."></svg></div>
+<div class="legend"><span><i style="background:var(--blue)"></i>App (no file I/O)</span><span><i style="background:var(--yel)"></i>Facade (format or library owner)</span><span><i style="background:#9a9da6"></i>Model (pure objects)</span><span><i style="background:var(--red)"></i>Disk owner</span><span>Click any class. Arrows read "calls" or "owns".</span></div>
+<div class="panes">
+<div class="pane" id="detail" aria-live="polite"></div>
+<div class="pane" id="steps" aria-live="polite"></div>
+</div>
+</div></section>
+
+<section class="band" id="rule"><div class="wrap cols">
+<div>
+<h2>The rule, written into the design</h2>
+<div class="rule"><p><strong>Your standing rule:</strong> any app that reads or writes files, items or manifests routes it through one class set. That set is the single source of truth. Nothing else opens a file.</p>
+<p style="margin:0">How this design enforces it: apps and model classes hold no file paths and import no <code>open</code>. A test scans the package and fails the build if <code>open(</code>, <code>Path.write_*</code> or <code>shutil</code> appears outside <code>io/</code>.</p></div>
+</div>
+<div>
+<h3>Why two facades and not one</h3>
+<p>ReasonCodec owns the Reason format (.cmb IFF, .reason X15 metadata). LibraryStore owns your own files (keepers, sidecars, manifest, catalog). Mixing them makes one god class that knows both IFF chunk lengths and your naming scheme. Both sit on FileStore, so there is still exactly one door to the disk.</p>
+<h3>Why round-trip validation</h3>
+<p>Every .cmb the codec writes is re-parsed from the bytes just produced and compared to the source device: same type, same parameters, same cables. A bad write fails loudly before you ever open it in Reason.</p>
+</div>
+</div></section>
+
+<section class="band" id="artifacts" style="padding-top:0"><div class="wrap">
+<h2>Artifacts and settings it produces</h2>
+<p>Library location is a proposal: <code>C:\Projects\master\ReasonLibrary\</code>, outside Silverdale.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>File</th><th>Owner class</th><th>What is in it</th></tr></thead>
+<tbody id="art"></tbody></table></div>
+<div class="cols" style="margin-top:24px">
+<div><h3>codec.toml (settings, you edit)</h3><div class="code"><button data-copy="t1">Copy</button><pre id="t1">[paths]
+library         = 'C:\Projects\master\ReasonLibrary'
+write_roots     = ['C:\Projects\master\ReasonLibrary']
+read_only_roots = ['C:\Silverdale']
+template        = 'templates/standalone-single.cmb'
+
+[safety]
+backups_kept        = 5
+validate_round_trip = true
+refuse_overwrite_of_sources = true</pre></div></div>
+<div><h3>keepers.toml (your picks, you edit)</h3><div class="code"><button data-copy="t2">Copy</button><pre id="t2">[[keeper]]
+song           = 'paranoia.cmb'
+device         = 'Bara bra bas'   # name as shown in the rack
+voice          = 'BBB live arp'    # your name for it
+include_player = true              # arp must come along
+
+[[keeper]]
+song   = 'iwanna.cmb'
+device = 'Old Tape'
+voice  = 'Old Tape DMFC'</pre></div></div>
+</div>
+<h3 style="margin-top:24px">Voice sidecar: library/voices/paranoia__BBB-live-arp.json</h3>
+<div class="code"><button data-copy="t3">Copy</button><pre id="t3">{
+  "voice": "BBB live arp",
+  "source": { "file": "paranoia.cmb", "sha256": "…", "device_id_in_song": "0x2f" },
+  "instrument": { "type": "Monotone", "patch": "Bara bra bas", "kind": "rack_extension",
+                  "params": { "filter_freq": 0.042, "resonance": 0.20, "env_amount": 0.66, "delay_time": 4 } },
+  "player": { "type": "Arpeggiator", "captured": false, "note": "needs instrument + player combined (req #1)" },
+  "inserts": [ { "type": "RV7000", "patch": "ALL Plate Spread", "order": 1 } ],
+  "cmb": "paranoia__BBB-live-arp.cmb",
+  "validated": { "round_trip": true, "at": "2026-12-05T10:41" }
+}</pre></div>
+<p class="note" style="margin-top:8px">Sample values: the four params are from your captured paranoia Monotone patch, with key names simplified. The insert and the device id are illustrative.</p>
+</div></section>
+
+<section class="band" id="layout" style="padding-top:0"><div class="wrap cols">
+<div>
+<h2>Package layout</h2>
+<p>Shaped to match your existing 3-gen convention (COVEN Gen 1/2, shape-space-three-gen). I read those before writing a line, and this tree bends to them, not the other way.</p>
+<p>Folders map one-to-one to the diagram's colours: <code>io/</code> is red, <code>codec/</code> and <code>library/</code> are yellow, <code>model/</code> grey, <code>apps/</code> blue.</p>
+<p>Today's prototypes fold in: <code>parse_cmb.py</code> becomes <code>model/cmb.py</code> + <code>model/iff.py</code>, <code>extract.py</code> becomes <code>codec/template.py</code> + <code>apps/extract_voices.py</code>, <code>meta.py</code> becomes <code>codec/x15.py</code>. The prototypes then get deleted.</p>
+</div>
+<div class="code"><button data-copy="t4">Copy</button><pre id="t4">master/Python/reason_codec/
+  io/        file_store.py   path_policy.py
+  codec/     reason_codec.py  x15.py  template.py  validate.py
+  library/   library_store.py
+  model/     iff.py  cmb.py  device.py  params.py
+             cable.py  graph.py  voice.py  song_meta.py
+  apps/      extract_voices.py  census.py  catalog.py
+  __main__.py            # python -m reason_codec …
+  tests/
+    golden/CmbTestSong-3insBasic.cmb   # your ground truth
+    test_no_io_outside_io.py           # enforces the rule
+    test_round_trip.py</pre></div>
+</div></section>
+
+<section class="band" id="build" style="padding-top:0"><div class="wrap">
+<h2>Build order, each phase with a finish line</h2>
+<div id="phases"></div>
+</div></section>
+
+<section class="band" id="ui" style="padding-top:0"><div class="wrap">
+<h2>UI integration ideas, ranked</h2>
+<p>The codec has no UI of its own; every face below sits on the same two facades, so adding one never adds a second way to read a file.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Idea</th><th>What you would see</th><th>Effort</th><th>My take</th></tr></thead>
+<tbody id="uitab"></tbody></table></div>
+</div></section>
+
+<section class="band" id="future" style="padding-top:0"><div class="wrap cols">
+<div>
+<h2>Future thoughts</h2>
+<ul id="fut"></ul>
+</div>
+<div id="open">
+<h2>Open decisions</h2>
+<ul id="dec"></ul>
+<h3 style="margin-top:22px">Change log</h3>
+<ul><li>v1, 5 Dec 2026, 10 AM: first draft from the requirements one-pager.</li></ul>
+</div>
+</div></section>
+
+<script>
+{
+const H=56,RY=[24,180,330,470];
+const N=[
+{id:'VoiceExtractor',x:120,r:0,l:'app',st:'app · CLI',resp:'Scans a folder, reads keepers.toml, asks the codec to extract each keeper Voice and the library to file it.',at:['keepers: list[Keeper]'],me:['run(folder)','report()'],today:'extract.py batch loop'},
+{id:'CensusReport',x:340,r:0,l:'app',st:'app',resp:'Counts devices, patches and Signatures across many .cmb files.',at:['counts: Counter'],me:['scan(folder)','top(n)'],today:'census v1 script'},
+{id:'CatalogExporter',x:560,r:0,l:'app',st:'app',resp:'Builds the per-song catalog for the Google Sheet from song metadata.',at:['rows: list[SongMeta]'],me:['build(folder)','export()'],today:'buildsheet.py'},
+{id:'VoiceLibrarian',x:780,r:0,l:'app',st:'app · UI, later',resp:'Any face you choose (Tkinter, page, WPF). Browse songs, tick devices, name a Voice, extract.',at:['view'],me:['browse()','extract_selected()'],today:'none yet'},
+{id:'X15Reader',x:110,r:1,l:'fac',st:'codec helper',resp:'Reads tempo, length, signature, version, refills and track counts from a .reason header and WWWI keys. Never decrypts.',at:['dir_offsets: (0x18,0x10,0)'],me:['read_meta(bytes_at)'],today:'meta.py'},
+{id:'RoundTripValidator',x:300,r:1,l:'fac',st:'codec helper',resp:'Re-parses bytes the codec just built and compares device type, params and cables to the source.',at:['tolerance: exact'],me:['check(src, out_bytes)'],today:'manual Reason open'},
+{id:'StandaloneTemplate',x:490,r:1,l:'fac',st:'codec helper',resp:'Holds the wrapper from a real Reason-saved single-device .cmb and drops one device in, renumbered to 0x21.',at:['wrapper_chunks','device_id = 0x21','combi_id = 0x2b'],me:['wrap(device|voice)'],today:'extract.py make_cmb()'},
+{id:'ReasonCodec',x:700,r:1,w:200,l:'fac',st:'facade · format owner',resp:'The only door to Reason formats. Parse and build .cmb, read .reason metadata, extract Patches and Voices. Gets every byte from FileStore.',at:['store: FileStore','template: StandaloneTemplate','validator: RoundTripValidator'],me:['load_cmb(path) → CmbDocument','extract_device(doc, name)','extract_voice(doc, name)','save_cmb(doc, path)','read_song_meta(path) → SongMeta'],today:'three scattered scripts'},
+{id:'LibraryStore',x:1085,r:1,w:190,l:'fac',st:'facade · library owner',resp:'The only door to your own files: keepers.toml, Voice sidecars, manifest.json, catalog CSVs.',at:['store: FileStore','manifest: dict'],me:['keepers()','add_voice(voice, cmb_name)','find(query)','write_catalog(rows)'],today:'none'},
+{id:'SongMeta',x:120,r:2,l:'mod',st:'model · value',resp:'Song facts readable without decryption.',at:['tempo','length','signature','version','refills','audio_tracks'],me:[],today:'meta.py dict'},
+{id:'CmbDocument',x:340,r:2,l:'mod',st:'model',resp:'A parsed Combinator: its devices, its cables, and the raw chunks needed to rebuild it.',at:['devices: list[Device]','cables: list[Cable]','chunks: IffChunk'],me:['device(name)','graph() → CableGraph','to_bytes()'],today:'parse_cmb.py'},
+{id:'CableGraph',x:560,r:2,l:'mod',st:'model',resp:'Follows CNCT cords (A←B: B feeds A) to find each instrument, its insert chain and the player wired by CV.',at:['edges'],me:['chain(device)','player_of(device)','voices() → list[Voice]'],today:'test-song tracer'},
+{id:'Voice',x:780,r:2,l:'mod',st:'model · your unit',resp:'Instrument + player (arp) + insert effects: a particular version of an instrument.',at:['instrument: Device','player: Device | None','inserts: list[Device]','name'],me:['devices()'],today:'concept only'},
+{id:'FileStore',x:1085,r:2,w:190,l:'disk',st:'disk owner · single source',resp:'The only class that opens files. Atomic writes, timestamped backups, never overwrites a source, logs every write.',at:['policy: PathPolicy','backups_kept'],me:['read_bytes(path)','read_range(path, off, n)','write_atomic(path, data)','backup(path)'],today:'none, I/O was everywhere'},
+{id:'Cable',x:120,r:3,l:'mod',st:'model · value',resp:'One cord: from device and socket to device and socket, audio or CV.',at:['src','src_sock','dst','dst_sock','kind'],me:[],today:'CNCT parse'},
+{id:'IffChunk',x:340,r:3,l:'mod',st:'model',resp:'Generic IFF node: tag, payload, children. Recomputes lengths and even-padding on write.',at:['tag','payload','children'],me:['parse(bytes)','to_bytes()'],today:'parse_cmb.py'},
+{id:'Device',x:560,r:3,l:'mod',st:'model',resp:'One rack device: id, type, display name, patch name, sample refs if any.',at:['id','type','name','patch','is_rack_extension','sample_refs'],me:['params → ParamSet','renumber(new_id)'],today:'extract.py renumber()'},
+{id:'ParamSet',x:780,r:3,l:'mod',st:'model',resp:'Settings. Rack Extensions: named XML values. Stock devices: numeric PARM array until we have a name map.',at:['named: dict','raw: list[int]'],me:['get(name)','diff(other)'],today:'XML + PARM readers'},
+{id:'PathPolicy',x:1085,r:3,w:190,l:'disk',st:'disk guard',resp:'Answers one question: may this path be written? Silverdale and source songs are always no.',at:['write_roots','read_only_roots'],me:['check_write(path)'],today:'a rule in my memory only'}
+];
+const E=[
+['VoiceExtractor','ReasonCodec','extract_voice()'],['VoiceExtractor','LibraryStore','keepers, add_voice()'],
+['CensusReport','ReasonCodec','load_cmb()'],['CatalogExporter','ReasonCodec','read_song_meta()'],['CatalogExporter','LibraryStore','write_catalog()'],
+['VoiceLibrarian','ReasonCodec','browse, extract'],['VoiceLibrarian','LibraryStore','find()'],
+['ReasonCodec','X15Reader','header bytes'],['ReasonCodec','RoundTripValidator','after every write'],['ReasonCodec','StandaloneTemplate','wrap()'],
+['ReasonCodec','CmbDocument','parse / build'],['ReasonCodec','FileStore','all bytes'],['LibraryStore','FileStore','all bytes'],['LibraryStore','Voice','indexes'],
+['X15Reader','SongMeta','returns'],['RoundTripValidator','CmbDocument','re-parse, compare'],['StandaloneTemplate','CmbDocument','builds standalone'],
+['CmbDocument','CableGraph','graph()'],['CableGraph','Voice','voices()'],['CmbDocument','IffChunk','chunks'],['CmbDocument','Cable','0..*'],['CableGraph','Cable','follows'],
+['CmbDocument','Device','1..*'],['Voice','Device','1 + player + inserts'],['Device','ParamSet','1'],['FileStore','PathPolicy','every write']
+];
+const SC={
+extract:{t:'Extract a keeper Voice',s:[
+['VoiceExtractor','LibraryStore','Read keepers.toml: paranoia.cmb, "Bara bra bas", include the arp.'],
+['VoiceExtractor','ReasonCodec','extract_voice(song, "Bara bra bas").'],
+['ReasonCodec','FileStore','Read the song .cmb bytes (read-only).'],
+['ReasonCodec','CmbDocument','Parse into devices, cables and chunks.'],
+['CmbDocument','CableGraph','Trace instrument, CV-wired arp, insert chain.'],
+['ReasonCodec','StandaloneTemplate','Wrap the Voice, renumber to 0x21.'],
+['ReasonCodec','RoundTripValidator','Re-parse the new bytes; same params, same cables?'],
+['ReasonCodec','FileStore','Atomic write of the new .cmb to the library.'],
+['FileStore','PathPolicy','Allowed root? Not Silverdale? Not a source file?'],
+['VoiceExtractor','LibraryStore','Write the sidecar JSON and update manifest.json.']]},
+meta:{t:'Read song metadata, no decryption',s:[
+['CatalogExporter','ReasonCodec','read_song_meta("BIGONE.reason").'],
+['ReasonCodec','FileStore','read_range: X15 header and directory block only.'],
+['ReasonCodec','X15Reader','Hand over the header bytes.'],
+['X15Reader','SongMeta','Decode WWWI keys: 46 BPM, 15:43, version.'],
+['CatalogExporter','LibraryStore','Write the catalog row (CSV, then the Sheet).']]}
+};
+const col={app:['#dbe6fb','#2f6fe0'],fac:['#fbefc6','#e0aa12'],mod:['#e3e4e8','#9a9da6'],disk:['#f8d2d3','#d7262e']};
+const by={};N.forEach(n=>{n.w=n.w||170;n.y=RY[n.r];by[n.id]=n});
+const svg=document.getElementById('uml');
+const pt=(a,b)=>{
+ const A=by[a],B=by[b];
+ if(A.r===B.r){
+  const L=A.x<B.x;
+  if(Math.abs(A.x-B.x)<=240){const y=A.y+H/2,x1=A.x+(L?1:-1)*A.w/2,x2=B.x-(L?1:-1)*B.w/2;return [x1,y,(x1+x2)/2,y,(x1+x2)/2,y,x2,y]}
+  const d=Math.abs(A.x-B.x);
+  if(A.r===1){const y=A.y+H,c=y+30+d*.06;return [A.x,y,A.x,c,B.x,c,B.x,y]}
+  const y=A.y,c=y-24-d*.05;return [A.x,y,A.x,c,B.x,c,B.x,y]
+ }
+ if(B.y>A.y){
+  if(A.id==='ReasonCodec'&&B.id==='FileStore'){const x1=A.x+A.w/2,y1=A.y+H/2,x2=B.x-B.w/2,y2=B.y+H/2;return [x1,y1,x1+90,y1,x2-80,y2,x2,y2]}
+  const y1=A.y+H,y2=B.y,m=(y1+y2)/2;return [A.x,y1,A.x,m,B.x,m,B.x,y2]
+ }
+ const y1=A.y,y2=B.y+H,m=(y1+y2)/2;return [A.x,y1,A.x,m,B.x,m,B.x,y2]
+};
+const mid=p=>[.125*p[0]+.375*p[2]+.375*p[4]+.125*p[6],.125*p[1]+.375*p[3]+.375*p[5]+.125*p[7]];
+const isDisk=e=>by[e[1]].l==='disk';
+let sel='ReasonCodec',mode='none';
+const draw=()=>{
+ const hot=new Map();
+ if(mode==='none'){E.forEach((e,i)=>{if(e[0]===sel||e[1]===sel)hot.set(i,[])})}
+ else SC[mode].s.forEach((s,k)=>{const i=E.findIndex(e=>e[0]===s[0]&&e[1]===s[1]);if(i>=0){if(!hot.has(i))hot.set(i,[]);hot.get(i).push(k+1)}});
+ const live=new Set();hot.forEach((v,i)=>{live.add(E[i][0]);live.add(E[i][1])});if(mode==='none')live.add(sel);
+ let o='<defs>'+[['ad','#5b5e68'],['ah','#ffd86a'],['ar','#ff5a61']].map(m=>`<marker id="${m[0]}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${m[1]}"/></marker>`).join('')+'</defs>';
+ o+='<g fill="none">';
+ E.forEach((e,i)=>{const p=pt(e[0],e[1]),h=hot.has(i),dk=isDisk(e);
+  const c=h?(dk?'#ff5a61':'#ffd86a'):'#4a4d56',mk=h?(dk?'ar':'ah'):'ad';
+  o+=`<path d="M${p[0]},${p[1]} C${p[2]},${p[3]} ${p[4]},${p[5]} ${p[6]},${p[7]}" stroke="${c}" stroke-width="${h?2.6:1.4}" opacity="${h?1:.7}" marker-end="url(#${mk})"/>`});
+ o+='</g>';
+ N.forEach(n=>{const c=col[n.l],dim=mode!=='none'&&!live.has(n.id),s=n.id===sel&&mode==='none';
+  o+=`<g class="node" tabindex="0" role="button" aria-label="${n.id}" data-id="${n.id}" opacity="${dim?.4:1}"><rect class="box" x="${n.x-n.w/2}" y="${n.y}" width="${n.w}" height="${H}" rx="7" fill="${c[0]}" stroke="${s?'#ffffff':c[1]}" stroke-width="${s?3:2}"/><text x="${n.x}" y="${n.y+22}" text-anchor="middle" font-size="12" fill="#4b4e57" font-family="Barlow,sans-serif">${n.st}</text><text x="${n.x}" y="${n.y+42}" text-anchor="middle" font-size="16" font-weight="700" fill="#15161a" font-family="Barlow Condensed,sans-serif">${n.id}</text></g>`});
+ hot.forEach((nums,i)=>{const e=E[i],[x,y]=mid(pt(e[0],e[1])),lab=mode==='none'?e[2]:nums.join(', ');
+  const w=Math.max(26,lab.length*6.6+14);
+  o+=`<g><rect x="${x-w/2}" y="${y-11}" width="${w}" height="22" rx="11" fill="${mode==='none'?'#1d1e22':(isDisk(e)?'#d7262e':'#e0aa12')}" stroke="${isDisk(e)?'#ff5a61':'#ffd86a'}" stroke-width="1"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="12.5" font-weight="600" fill="${mode==='none'?'#f1f1f3':'#15161a'}" font-family="Barlow,sans-serif">${lab}</text></g>`});
+ svg.innerHTML=o;
+ const n=by[sel],d=document.getElementById('detail');
+ const touches=n.l==='disk'?'<span class="tag disk">Touches disk: yes, the only one</span>':(n.l==='fac'&&(n.id==='ReasonCodec'||n.id==='LibraryStore')?'<span class="tag">Touches disk: only through FileStore</span>':'<span class="tag">Touches disk: never</span>');
+ d.innerHTML=`<h3>${n.id}</h3><div class="st">${n.st}</div><p>${n.resp}</p>${touches}<span class="tag">Replaces: ${n.today}</span>${n.at.length?'<p style="margin:10px 0 0"><b>Holds</b></p><ul>'+n.at.map(a=>`<li><code>${a}</code></li>`).join('')+'</ul>':''}${n.me.length?'<p style="margin:10px 0 0"><b>Does</b></p><ul>'+n.me.map(a=>`<li><code>${a}</code></li>`).join('')+'</ul>':''}`;
+ const st=document.getElementById('steps');
+ if(mode==='none'){const out=E.filter(e=>e[0]===sel),inn=E.filter(e=>e[1]===sel);
+  st.innerHTML=`<h3>Cables on ${sel}</h3><div class="st">Highlighted on the rack above</div>${out.length?'<p style="margin:6px 0 0"><b>Calls or owns</b></p><ul>'+out.map(e=>`<li>${e[1]}: ${e[2]}</li>`).join('')+'</ul>':''}${inn.length?'<p style="margin:10px 0 0"><b>Called by</b></p><ul>'+inn.map(e=>`<li>${e[0]}: ${e[2]}</li>`).join('')+'</ul>':''}<p style="margin:12px 0 0;color:#b9bcc4;font-size:14px">Try a scenario button to watch a whole job run through the rack.</p>`}
+ else st.innerHTML=`<h3>${SC[mode].t}</h3><div class="st">Numbered on the rack above</div><ol>${SC[mode].s.map(s=>`<li><b>${s[0]} → ${s[1]}</b>. ${s[2]}</li>`).join('')}</ol>`;
+};
+const pick=id=>{sel=id;if(mode!=='none')setMode('none');else draw()};
+svg.addEventListener('click',ev=>{const g=ev.target.closest('.node');if(g)pick(g.dataset.id)});
+svg.addEventListener('keydown',ev=>{const g=ev.target.closest('.node');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pick(g.dataset.id)}});
+const btns={none:document.getElementById('sc-none'),extract:document.getElementById('sc-extract'),meta:document.getElementById('sc-meta')};
+const setMode=m=>{mode=m;Object.entries(btns).forEach(([k,b])=>b.setAttribute('aria-pressed',k===m));if(m==='extract')sel='ReasonCodec';if(m==='meta')sel='X15Reader';draw()};
+Object.entries(btns).forEach(([k,b])=>b.addEventListener('click',()=>setMode(k)));
+draw();
+
+const ART=[
+['codec.toml','FileStore (read once at start)','Write roots, read-only roots (Silverdale), template path, backup count, validation on/off.'],
+['keepers.toml','LibraryStore','Your picks: song, device as named in the rack, your Voice name, include the player or not.'],
+['templates/standalone-single.cmb','StandaloneTemplate','A real Reason-saved single-device Combinator; the wrapper every extract is poured into.'],
+['library/voices/&lt;song&gt;__&lt;voice&gt;.cmb','ReasonCodec','The deliverable. Opens in Reason; one Voice or one Patch.'],
+['library/voices/&lt;song&gt;__&lt;voice&gt;.json','LibraryStore','Sidecar: named params, insert chain, player, source file and hash, validation result.'],
+['library/manifest.json','LibraryStore','Index of every Voice; what search, the census and any UI read.'],
+['reports/census.csv, song-catalog.csv','LibraryStore','Device and Signature counts; per-song metadata that feeds the Google Sheet.'],
+['backups/','FileStore','Timestamped copies before any library file is replaced. Sources are never replaced at all.'],
+['logs/codec.log','FileStore','Every write: path, bytes, sha256, validation result.'],
+['tests/golden/CmbTestSong-3insBasic.cmb','tests','Your ground-truth song: 3 instruments, known chains. The parser must match it exactly.']
+];
+document.getElementById('art').innerHTML=ART.map(r=>`<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+const PH=[
+['FileStore and PathPolicy','Read, atomic write, backup, log. A write into C:\\Silverdale raises an error.','Tests prove a Silverdale write is refused and a crash mid-write leaves the old file intact.'],
+['IffChunk and CmbDocument parse','Port the prototype parser into the model classes.','Golden test: your 3-instrument test song gives Redrum, Monotone, SubTractor and their exact FX chains.'],
+['Single-device extract','StandaloneTemplate, renumber to 0x21, RoundTripValidator.','The paranoia batch regenerates byte-identical to the 28 files that already open in Reason.'],
+['LibraryStore and the extractor CLI','keepers.toml in, .cmb plus sidecar plus manifest out.','<code>python -m reason_codec extract</code> files your picks from one folder in one run.'],
+['Voice with player','Instrument + CV-wired arp + inserts as one Combinator.','Needs one new test song where you combine instrument and arp together. Opens in Reason with the arp live.'],
+['Song metadata','Port meta.py into X15Reader behind the codec.','The 20-song Sheet rebuilds from the CLI with the same numbers.']
+];
+document.getElementById('phases').innerHTML=PH.map((p,i)=>`<div class="phase"><b class="n">${i+1}</b><div><h3>${p[0]}</h3><p>${p[1]}</p><p class="done">Done when: ${p[2]}</p></div></div>`).join('');
+
+const UI=[
+['Reason Browser location','Point a Browser favourite at library/voices. Your Voices show up inside Reason; drag one into the rack.','None','Do this first. Zero code, and it is where you actually play.'],
+['Command line','<code>python -m reason_codec extract | census | catalog</code>','Low','Needed anyway; every other face calls the same functions.'],
+['Tkinter Voice Librarian','Songs on the left, devices with their chains in the middle, tick, name, Extract.','Medium','Fits how you built Portal View, and this time I/O cannot leak into the UI.'],
+['Living library page','A page like this one, built from manifest.json: search Voices, see chain and params per card.','Low to medium','Good for browsing on the couch or phone; read-only by design.'],
+['Google Sheet','One tab per song, as today, refreshed from the catalog CSV.','Low','Already works; keep it as the shareable view.'],
+['Bounce pairing','A Voice card plays the matching bounced stem from your Bounce folders.','Medium','Lets you hear a Voice before loading Reason. Needs the name-match confirmed.'],
+['Mouthbreather Studio++ tab','A WPF tab in MBS, via a C# port of the codec or by calling the Python CLI.','High','Later. Decide Python vs C# home first (see open decisions).'],
+['MIDI Controller 3 notes','Per-Voice note of which knobs you map, stored in the sidecar.','Low','Small, useful once you are playing these Voices live.']
+];
+document.getElementById('uitab').innerHTML=UI.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="fit">${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+
+const FU=[
+'<b>Sample devices.</b> Redrum, Kong, NN-XT and NN19 need their sample references (REFE) carried over, or a Voice comes out silent.',
+'<b>Stock device names.</b> SubTractor, RV7000, Scream and friends store numbers, not names. A name map from the manual turns raw PARM into readable settings.',
+'<b>Signature census.</b> Which Voices recur across songs (Bara bra bas plus arp, DMFC Old Tape). That is your sound, measured.',
+'<b>Humanness from MIDI.</b> Off-grid timing and velocity spread in exported .mid clips, to show the arp parts were played, not programmed.',
+'<b>Voice writer.</b> Compose new Combinators from library parts, e.g. a "Kyle starter rack" song template with your core Voices preloaded.',
+'<b>Diff two Voices.</b> ParamSet.diff shows how one Bara bra bas drifted between songs.',
+'<b>Insert vs send.</b> Effects on a mixer send are not on the device cable; the graph should say which is which.'
+];
+document.getElementById('fut').innerHTML=FU.map(f=>`<li style="margin-bottom:8px">${f}</li>`).join('');
+
+const DE=[
+'<b>3-gen.</b> Match your convention. I read the COVEN and shape-space-three-gen code first and adjust the package tree to it.',
+'<b>Python or C#.</b> Earlier notes put the production parser in C# next to Workbench.Bounce; you have now made master/Python. My lean: Python now, port only if MBS needs it.',
+'<b>Library location.</b> Proposed C:\\Projects\\master\\ReasonLibrary. Anywhere outside Silverdale works.',
+'<b>Voice file naming.</b> Proposed &lt;song&gt;__&lt;voice&gt;.cmb so the source song is always in the name.'
+];
+document.getElementById('dec').innerHTML=DE.map(f=>`<li style="margin-bottom:8px">${f}</li>`).join('');
+
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent='Copied'}catch(e){b.textContent='Copy failed'}setTimeout(()=>b.textContent='Copy',1500)}));
+}
+</script>
+</body>
+</html>

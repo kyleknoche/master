@@ -1,8 +1,8 @@
 # Mouthbreather Studio++ Foundation
 
-This repository is now the non-visual functionality foundation for Mouthbreather Studio++.
+This repository contains the Mouthbreather Studio++ WPF application and its supporting libraries.
 
-The old UI shell has been retired. New UI work should start in a fresh application layer and consume these libraries deliberately.
+The active application is MouthbreatherStudio.Wpf, with catalog, music matchmaking, and object model workspaces.
 
 ## Projects
 
@@ -32,7 +32,7 @@ dotnet build .\MouthbreatherStudioPlusPlus.slnx
 
 ## UI Status
 
-There is intentionally no active UI project in this baseline. The next WPF app should be created fresh and should reference the libraries above.
+Launch the current application with `dotnet run --project .\MouthbreatherStudio.Wpf\MouthbreatherStudio.Wpf.csproj`. The unified development branch is `main`.
 
 ## Architecture Note
 
